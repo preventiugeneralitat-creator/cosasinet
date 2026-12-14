@@ -1,610 +1,1282 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  
-  <!-- Evitar la caché en navegadores -->
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Metatags anti-caché -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>TÉCNICOS INET</title>
+    <style>
+        :root {
+            --bg-blue: #004b79;
+            --bg-blue-dark: #003759;
+            --teal-btn: #00898a;
+            --teal-btn-hover: #006e6f;
+            --text-blue: #005a8d;
+            --card-bg: #ffffff;
+            --border-light: rgba(255, 255, 255, 0.25);
+        }
 
-  <title>TÉCNICOS INET</title>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
 
-  <!-- PWA & Iconos -->
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" href="icono.png">
-  <link rel="apple-touch-icon" href="icono.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="TÉCNICOS INET">
-  <meta name="theme-color" content="#004b7c">
+        body {
+            background-color: var(--bg-blue);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 20px 30px;
+        }
 
-  <style>
-    /* Reset básico */
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+        /* Botón discreto de Admin */
+        .admin-trigger {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.7);
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            z-index: 100;
+        }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: #004b7c;
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-      padding: 15px;
-      padding-top: 180px;
-    }
+        .admin-trigger:hover {
+            background: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+        }
 
-    /* Cabecera fija */
-    header {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      background-color: #004b7c;
-      z-index: 1000;
-      padding: 15px 15px 10px 15px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-    }
+        /* Cabecera */
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+            width: 100%;
+            max-width: 1100px;
+        }
 
-    .header-container {
-      width: 100%;
-      max-width: 1100px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
+        .logo-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 22px;
+            text-transform: uppercase;
+        }
 
-    .header-title-container {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      margin-bottom: 15px;
-    }
+        .logo-title svg {
+            width: 32px;
+            height: 32px;
+            fill: #8ecae6;
+            flex-shrink: 0;
+        }
 
-    .header-icon {
-      width: 38px;
-      height: 38px;
-      flex-shrink: 0;
-      border-radius: 6px;
-    }
+        /* Navegación de Páginas */
+        nav.page-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
 
-    h1.main-title {
-      text-align: center;
-      color: #ffffff;
-      margin: 0;
-      font-size: 1.8rem;
-      letter-spacing: 1px;
-    }
+        .tab-btn {
+            background-color: transparent;
+            color: #ffffff;
+            border: 1px solid var(--border-light);
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
 
-    /* Navegación */
-    nav {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      width: 100%;
-    }
+        .tab-btn:hover {
+            background-color: rgba(255, 255, 255, 0.12);
+        }
 
-    nav button {
-      padding: 10px 18px;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      background-color: rgba(255, 255, 255, 0.1);
-      color: #ffffff;
-      cursor: pointer;
-      border-radius: 6px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      transition: all 0.25s ease;
-      -webkit-tap-highlight-color: transparent;
-      text-align: center;
-      backdrop-filter: blur(5px);
-    }
+        .tab-btn.active {
+            background-color: #ffffff;
+            color: var(--bg-blue);
+            border-color: #ffffff;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
 
-    nav button:hover {
-      background-color: rgba(255, 255, 255, 0.25);
-      border-color: #ffffff;
-    }
+        /* Contenedor Principal */
+        main {
+            width: 100%;
+            max-width: 1050px;
+            flex: 1;
+        }
 
-    nav button.active {
-      background-color: #ffffff;
-      color: #004b7c;
-      border-color: #ffffff;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    }
+        .section-header {
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 12px;
+            margin-bottom: 28px;
+        }
 
-    /* Contenido */
-    main {
-      flex: 1;
-      width: 100%;
-      max-width: 1100px;
-      margin: 0 auto;
-    }
+        .section-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
 
-    .pagina {
-      display: none;
-    }
+        .page-description {
+            margin-top: 8px;
+            font-size: 14px;
+            color: #d9eaf5;
+            white-space: pre-line;
+            line-height: 1.5;
+        }
 
-    .pagina.activa {
-      display: block;
-    }
+        /* Pantalla de bloqueo de página */
+        .locked-page-box {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 45px 25px;
+            text-align: center;
+            max-width: 440px;
+            margin: 30px auto;
+        }
 
-    .pagina h2 {
-      border-bottom: 2px solid rgba(255, 255, 255, 0.3);
-      padding-bottom: 10px;
-      color: #ffffff;
-      font-size: 1.5rem;
-      margin-bottom: 25px;
-      text-transform: uppercase;
-    }
+        .locked-page-box .lock-icon {
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
 
-    /* Grid de Tarjetas */
-    .contenedor-tarjetas {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 25px;
-    }
+        .locked-page-box h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
 
-    /* Tarjetas */
-    .tarjeta {
-      background: #ffffff;
-      color: #2c3e50;
-      border-radius: 12px;
-      padding: 24px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
+        .locked-page-box p {
+            font-size: 14px;
+            color: #d9eaf5;
+            margin-bottom: 20px;
+        }
 
-    .tarjeta:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.25);
-    }
+        /* Grid de Apartados (Tarjetas) */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+        }
 
-    .tarjeta img.icono {
-      width: 75px;
-      height: 75px;
-      object-fit: contain;
-      border-radius: 8px;
-      margin-bottom: 18px;
-    }
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 28px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+            transition: transform 0.2s ease;
+        }
 
-    .tarjeta h3 {
-      margin-bottom: 12px;
-      font-size: 1.2rem;
-      color: #004b7c;
-    }
+        .card:hover {
+            transform: translateY(-3px);
+        }
 
-    .tarjeta p {
-      font-size: 0.95rem;
-      color: #4a5568;
-      line-height: 1.5;
-      flex-grow: 1;
-      margin-bottom: 20px;
-      white-space: pre-line;
-    }
+        .card-icon {
+            width: 68px;
+            height: 68px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000000;
+        }
 
-    .tarjeta a.btn {
-      display: inline-block;
-      width: 100%;
-      max-width: 220px;
-      padding: 12px 20px;
-      background-color: #008080;
-      color: #ffffff;
-      text-decoration: none;
-      border-radius: 6px;
-      font-weight: 600;
-      text-align: center;
-      transition: background-color 0.2s, box-shadow 0.2s;
-      -webkit-tap-highlight-color: transparent;
-      box-shadow: 0 4px 6px rgba(0, 128, 128, 0.2);
-    }
+        .card-icon svg {
+            width: 60px;
+            height: 60px;
+        }
 
-    .tarjeta a.btn:hover {
-      background-color: #006666;
-      box-shadow: 0 6px 12px rgba(0, 128, 128, 0.3);
-    }
+        .card-icon img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+        }
 
-    /* Pie de página */
-    footer {
-      margin-top: 50px;
-      padding: 20px 0;
-      text-align: center;
-      border-top: 1px solid rgba(255, 255, 255, 0.2);
-      color: rgba(255, 255, 255, 0.8);
-      font-size: 0.9rem;
-      width: 100%;
-      max-width: 1100px;
-      margin-left: auto;
-      margin-right: auto;
-    }
+        .card-title {
+            color: var(--text-blue);
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
 
-    /* Modal de contraseña personalizado */
-    #password-modal {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.6);
-      z-index: 3000;
-      justify-content: center;
-      align-items: center;
-      padding: 15px;
-    }
+        .card-explanation {
+            color: #4a5568;
+            font-size: 13.5px;
+            line-height: 1.45;
+            margin-bottom: 18px;
+            white-space: pre-line;
+            width: 100%;
+        }
 
-    .modal-content {
-      background: #ffffff;
-      color: #2c3e50;
-      padding: 25px;
-      border-radius: 12px;
-      width: 100%;
-      max-width: 360px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-      text-align: center;
-    }
+        .card-links {
+            margin-top: auto;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+        }
 
-    .modal-content h3 {
-      color: #004b7c;
-      margin-bottom: 15px;
-      font-size: 1.2rem;
-    }
+        .action-btn {
+            background-color: var(--teal-btn);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 12px 24px;
+            border-radius: 6px;
+            width: 82%;
+            display: inline-block;
+            letter-spacing: 0.5px;
+            transition: background-color 0.2s;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+            border: none;
+            cursor: pointer;
+        }
 
-    .modal-content p {
-      font-size: 0.9rem;
-      color: #4a5568;
-      margin-bottom: 15px;
-    }
+        .action-btn:hover {
+            background-color: var(--teal-btn-hover);
+        }
 
-    .modal-content input[type="password"] {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e0;
-      border-radius: 6px;
-      font-size: 1rem;
-      margin-bottom: 20px;
-      outline: none;
-    }
+        /* Pie de página */
+        footer.site-footer {
+            width: 100%;
+            max-width: 1050px;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-light);
+            text-align: center;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.8);
+            white-space: pre-line;
+            line-height: 1.5;
+        }
 
-    .modal-content input[type="password"]:focus {
-      border-color: #004b7c;
-    }
+        /* ================= MODALES Y PANEL DE ADMINISTRACIÓN ================= */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 20, 35, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
 
-    .modal-buttons {
-      display: flex;
-      gap: 10px;
-      justify-content: flex-end;
-    }
+        .modal-overlay.open {
+            display: flex;
+        }
 
-    .modal-buttons button {
-      padding: 8px 16px;
-      border-radius: 6px;
-      font-weight: bold;
-      cursor: pointer;
-      border: none;
-    }
+        .login-box {
+            background: #ffffff;
+            color: #1a202c;
+            padding: 30px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
 
-    #modal-btn-cancel {
-      background: #e2e8f0;
-      color: #4a5568;
-    }
+        .login-box h3 {
+            color: var(--bg-blue);
+            margin-bottom: 8px;
+        }
 
-    #modal-btn-accept {
-      background: #008080;
-      color: #ffffff;
-    }
+        .login-box p.sub {
+            font-size: 13px;
+            color: #4a5568;
+            margin-bottom: 15px;
+        }
 
-    /* Banner Banner de Instalación Personalizado */
-    #pwa-install-banner {
-      display: none;
-      position: fixed;
-      bottom: 15px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 90%;
-      max-width: 450px;
-      background: #ffffff;
-      color: #004b7c;
-      padding: 15px 20px;
-      border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-      z-index: 2000;
-      align-items: center;
-      justify-content: space-between;
-      gap: 15px;
-    }
+        .login-box input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
 
-    #pwa-install-banner img {
-      width: 45px;
-      height: 45px;
-      border-radius: 8px;
-    }
+        .admin-panel {
+            background: #f4f7f9;
+            color: #1a202c;
+            width: 100%;
+            max-width: 1100px;
+            max-height: 92vh;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+        }
 
-    #pwa-install-banner .banner-text {
-      flex: 1;
-      font-size: 0.9rem;
-      color: #2c3e50;
-    }
+        .admin-header {
+            background: var(--bg-blue-dark);
+            color: #ffffff;
+            padding: 16px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
 
-    #pwa-install-banner .banner-text strong {
-      display: block;
-      color: #004b7c;
-    }
+        .admin-header h2 {
+            font-size: 18px;
+        }
 
-    #pwa-install-btn {
-      background: #008080;
-      color: #fff;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 6px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+        .admin-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
 
-    @media (max-width: 768px) {
-      body {
-        padding: 12px;
-        padding-top: 220px;
-      }
-      h1.main-title {
-        font-size: 1.5rem;
-      }
-      nav button {
-        flex: 1 1 calc(50% - 10px);
-        max-width: 100%;
-        padding: 10px 8px;
-        font-size: 0.85rem;
-      }
-    }
+        .btn-ui {
+            padding: 8px 14px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
 
-    @media (max-width: 420px) {
-      body {
-        padding-top: 260px;
-      }
-      nav button {
-        flex: 1 1 100%;
-      }
-    }
-  </style>
+        .btn-ui:hover {
+            opacity: 0.9;
+        }
+
+        .btn-primary { background: #00898a; color: #fff; }
+        .btn-success { background: #2f855a; color: #fff; }
+        .btn-warning { background: #d69e2e; color: #fff; }
+        .btn-danger  { background: #c53030; color: #fff; }
+        .btn-secondary { background: #718096; color: #fff; }
+
+        .admin-body {
+            padding: 20px 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .admin-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .admin-card h3 {
+            font-size: 15px;
+            color: var(--bg-blue);
+            margin-bottom: 12px;
+            border-bottom: 1px solid #edf2f7;
+            padding-bottom: 8px;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 12px;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .form-group label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #4a5568;
+            margin-bottom: 4px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 8px 10px;
+            border: 1px solid #cbd5e0;
+            border-radius: 5px;
+            font-size: 13.5px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        .pwd-badge {
+            display: inline-block;
+            font-size: 11.5px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin-top: 5px;
+            font-weight: 600;
+        }
+
+        .pwd-badge.protected {
+            background: #feebc8;
+            color: #9c4221;
+        }
+
+        .pwd-badge.open {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .apartado-editor-item {
+            border: 1px solid #cbd5e0;
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        .apartado-editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: var(--bg-blue);
+        }
+
+        .link-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+            align-items: center;
+            background: #ffffff;
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .link-row input {
+            flex: 1;
+            min-width: 160px;
+            padding: 6px 8px;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .status-banner {
+            font-size: 12.5px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: #ebf8ff;
+            color: #2b6cb0;
+            border: 1px solid #bee3f8;
+        }
+    </style>
 </head>
 <body>
 
-  <header>
-    <div class="header-container">
-      <div class="header-title-container">
-        <img src="icono.png" class="header-icon" alt="Logo">
-        <h1 class="main-title">TÉCNICOS INET</h1>
-      </div>
-      <nav id="menu-navegacion"></nav>
+    <button class="admin-trigger" onclick="openAdminLoginModal()" title="Administración">⚙️</button>
+
+    <header>
+        <div class="logo-title">
+            <!-- Icono cabecera -->
+            <svg viewBox="0 0 24 24"><path d="M9 2v2H7v2H5v2H3v8h2v2h2v2h2v2h6v-2h2v-2h2v-2h2V8h-2V6h-2V4h-2V2H9zm0 4h6v2h2v8h-2v2H9v-2H7V8h2V6zm2 3v6h2V9h-2z"/></svg>
+            <span id="siteMainTitle">TÉCNICOS INET</span>
+        </div>
+        <nav class="page-tabs" id="pageTabs"></nav>
+    </header>
+
+    <main>
+        <div class="section-header">
+            <h2 id="currentPageTitle">CARGANDO...</h2>
+            <p class="page-description" id="currentPageDesc" style="display:none;"></p>
+        </div>
+        <div id="pageContentArea"></div>
+    </main>
+
+    <footer class="site-footer" id="siteFooter" style="display:none;"></footer>
+
+    <!-- MODAL DE CONTRASEÑA ADMINISTRADOR -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="login-box">
+            <h3>Acceso Administrador</h3>
+            <p class="sub">Introduce la clave maestra para editar el portal</p>
+            <input type="password" id="adminPwdInput" placeholder="Contraseña" onkeydown="if(event.key==='Enter') verifyAdminPassword()">
+            <p id="loginError" style="color:#c53030; font-size:13px; margin-bottom:10px; display:none;">Contraseña incorrecta</p>
+            <div style="display:flex; gap:10px; justify-content:center;">
+                <button class="btn-ui btn-primary" onclick="verifyAdminPassword()">Entrar</button>
+                <button class="btn-ui btn-secondary" onclick="closeLoginModal()">Cancelar</button>
+            </div>
+        </div>
     </div>
-  </header>
 
-  <main id="contenido-paginas"></main>
-
-  <!-- Modal personalizado para la contraseña oculta -->
-  <div id="password-modal">
-    <div class="modal-content">
-      <h3>Acceso Restringido</h3>
-      <p>Introduce la contraseña para acceder a esta sección:</p>
-      <input type="password" id="modal-password-input" placeholder="Contraseña">
-      <div class="modal-buttons">
-        <button id="modal-btn-cancel">Cancelar</button>
-        <button id="modal-btn-accept">Aceptar</button>
-      </div>
+    <!-- MODAL DE CONTRASEÑA PARA PÁGINA PROTEGIDA -->
+    <div class="modal-overlay" id="pagePwdModal">
+        <div class="login-box">
+            <h3>🔒 Página Protegida</h3>
+            <p class="sub" id="pagePwdPromptText">Introduce la contraseña para acceder a esta sección</p>
+            <input type="password" id="pagePwdInput" placeholder="Contraseña de la página" onkeydown="if(event.key==='Enter') verifyPagePassword()">
+            <p id="pagePwdError" style="color:#c53030; font-size:13px; margin-bottom:10px; display:none;">Contraseña incorrecta</p>
+            <div style="display:flex; gap:10px; justify-content:center;">
+                <button class="btn-ui btn-primary" onclick="verifyPagePassword()">Desbloquear</button>
+                <button class="btn-ui btn-secondary" onclick="closePagePwdModal()">Cancelar</button>
+            </div>
+        </div>
     </div>
-  </div>
 
-  <!-- Banner de instalación para navegadores sin prompt automático o iOS -->
-  <div id="pwa-install-banner">
-    <img src="icono.png" alt="App Icon">
-    <div class="banner-text">
-      <strong>Instalar App</strong>
-      <span id="banner-instruction">Añade la app a tu pantalla de inicio.</span>
+    <!-- MODAL PANEL DE ADMINISTRACIÓN -->
+    <div class="modal-overlay" id="adminModal">
+        <div class="admin-panel">
+            <div class="admin-header">
+                <h2>⚙️ Panel de Administración CMS</h2>
+                <div class="admin-toolbar">
+                    <button class="btn-ui btn-warning" onclick="reloadFromServer(true)">🔄 Recargar desde pCloud</button>
+                    <label class="btn-ui btn-secondary" style="display:inline-flex; align-items:center;">
+                        📂 Cargar JSON local
+                        <input type="file" accept=".json" style="display:none;" onchange="importLocalJson(event)">
+                    </label>
+                    <button class="btn-ui btn-success" onclick="downloadJsonConfig()">💾 Descargar config.json</button>
+                    <button class="btn-ui btn-danger" onclick="closeAdminPanel()">Cerrar</button>
+                </div>
+            </div>
+
+            <div class="admin-body">
+                <div class="status-banner" id="adminStatusBanner">
+                    Configuración cargada directamente desde el servidor (sin caché). Recuerda descargar <strong>config.json</strong> y subirlo a tu carpeta pública de pCloud tras editar.
+                </div>
+
+                <!-- 1. Datos Generales de la Web -->
+                <div class="admin-card">
+                    <h3>1. Datos Generales de la Web (Título y Pie de Página)</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Título Principal de la Web</label>
+                            <input type="text" id="editSiteTitle" oninput="updateSiteTitle(this.value)" placeholder="Ej: TÉCNICOS INET">
+                        </div>
+                        <div class="form-group" style="flex:2;">
+                            <label>Pie de Página / Footer (Multilínea - Opcional)</label>
+                            <textarea id="editSiteFooter" oninput="updateSiteFooter(this.value)" placeholder="Ej: Soporte Técnico INET · Tel. 900 000 000 · soporte@ejemplo.com"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Gestión de Páginas -->
+                <div class="admin-card">
+                    <h3>2. Gestión de Páginas (Pestañas y Contraseñas)</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Seleccionar Página a Editar</label>
+                            <select id="adminPageSelect" onchange="selectAdminPage(this.value)"></select>
+                        </div>
+                        <button class="btn-ui btn-primary" onclick="addNewPage()">+ Nueva Página</button>
+                        <button class="btn-ui btn-danger" onclick="deleteCurrentAdminPage()">Eliminar Página</button>
+                    </div>
+
+                    <div id="pageDetailsEditor">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nombre de la Página (Pestaña)</label>
+                                <input type="text" id="editPageName" oninput="updateCurrentPageMeta()">
+                            </div>
+                            <div class="form-group">
+                                <label>Contraseña de acceso a esta página (Opcional)</label>
+                                <div style="display:flex; gap:6px;">
+                                    <input type="password" id="editPagePassword" placeholder="Escribe nueva contraseña..." onchange="setPagePassword(this.value)">
+                                    <button type="button" class="btn-ui btn-secondary" onclick="clearPagePassword()" title="Hacer página pública">Quitar clave</button>
+                                </div>
+                                <div id="pagePwdStatusBadge"></div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Explicación general de la página (Opcional - multilínea)</label>
+                                <textarea id="editPageDesc" oninput="updateCurrentPageMeta()" placeholder="Texto opcional debajo del título de la página..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Gestión de Apartados de la Página Seleccionada -->
+                <div class="admin-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <h3 style="border:none; margin:0; padding:0;">3. Apartados (Tarjetas) de esta Página</h3>
+                        <button class="btn-ui btn-primary" onclick="addNewApartado()">+ Añadir Apartado</button>
+                    </div>
+                    <div id="apartadosEditorList"></div>
+                </div>
+            </div>
+        </div>
     </div>
-    <button id="pwa-install-btn">Instalar</button>
-  </div>
 
-  <footer>
-    <p>(C)opyright by TÉCNICOS INET 2026</p>
-  </footer>
+    <script>
+        // ================= SISTEMA DE OFUSCACIÓN =================
+        const _0x7e3b = [0x2f, 0x18, 0x14, 0x13, 0x12, 0x4f, 0x4d, 0x4f, 0x49];
 
-  <script>
-    // 1. Registro del Service Worker
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').then(reg => {
-          reg.update(); // Fuerza la actualización si hay cambios
-        });
-      });
-    }
-
-    // 2. Control de Instalación PWA (Android / Windows / Chrome / Edge / Brave / Opera)
-    let deferredPrompt;
-    const banner = document.getElementById('pwa-install-banner');
-    const installBtn = document.getElementById('pwa-install-btn');
-    const instruction = document.getElementById('banner-instruction');
-
-    // Comprobar si ya está instalada como App
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-
-    if (!isStandalone) {
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        banner.style.display = 'flex';
-      });
-
-      // Detección especial para iOS (iPhone/iPad Safari)
-      const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-      if (isIos) {
-        instruction.textContent = 'Pulsa "Compartir" y luego "Añadir a pantalla de inicio"';
-        installBtn.style.display = 'none';
-        banner.style.display = 'flex';
-      }
-    }
-
-    installBtn.addEventListener('click', async () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') {
-          banner.style.display = 'none';
+        // Ofuscar una contraseña cualquiera para guardarla en el JSON sin texto plano
+        function _0xobfuscate(str) {
+            if (!str) return null;
+            const out = [];
+            for (let i = 0; i < str.length; i++) {
+                out.push((str.charCodeAt(i) ^ (0x5a + (i % 17))) + 11);
+            }
+            return out;
         }
-        deferredPrompt = null;
-      }
-    });
 
-    // 3. Carga dinámica de web.txt (Forzando petición limpia a la red)
-    const PASS_OFUSCADA = "UmVpbm8yMDI0";
-
-    fetch('web.txt?v=' + new Date().getTime(), { cache: 'no-store' })
-      .then(response => {
-        if (!response.ok) {
-          throw new Error('No se pudo cargar el archivo web.txt (Código: ' + response.status + ')');
+        // Verificar contraseña introducida contra el array ofuscado
+        function _0xverifyObfuscated(input, encodedArr) {
+            if (!Array.isArray(encodedArr) || encodedArr.length === 0) return true;
+            if (!input || input.length !== encodedArr.length) return false;
+            let diff = 0;
+            for (let i = 0; i < input.length; i++) {
+                const expected = ((input.charCodeAt(i) ^ (0x5a + (i % 17))) + 11);
+                diff |= (expected ^ encodedArr[i]);
+            }
+            return diff === 0;
         }
-        return response.text();
-      })
-      .then(textData => {
-        const data = JSON.parse(textData);
-        const menuNav = document.getElementById('menu-navegacion');
-        const contenedorPaginas = document.getElementById('contenido-paginas');
 
-        data.paginas.forEach((pagina, index) => {
-          const btnMenu = document.createElement('button');
-          btnMenu.textContent = pagina.titulo_pagina || `Página ${index + 1}`;
-          if (index === 0) btnMenu.classList.add('active');
-          
-          btnMenu.onclick = () => cambiarPagina(pagina.id, btnMenu);
-          menuNav.appendChild(btnMenu);
+        // Verificar contraseña maestra del administrador
+        function _0xcheckAdmin(s) {
+            if (!s || s.length !== _0x7e3b.length) return false;
+            let ok = 0;
+            for (let i = 0; i < s.length; i++) {
+                ok |= ((s.charCodeAt(i) ^ 0x7d) ^ _0x7e3b[i]);
+            }
+            return ok === 0;
+        }
 
-          const divPagina = document.createElement('div');
-          divPagina.id = pagina.id;
-          divPagina.classList.add('pagina');
-          if (index === 0) divPagina.classList.add('activa');
+        // Iconos predefinidos estilo imagen
+        const PRESET_ICONS = {
+            mail: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="16" height="12" rx="2"/><path d="M2 6l8 5 8-5"/><circle cx="18" cy="16" r="4" fill="#fff"/><text x="15.5" y="18.5" font-size="7" font-weight="bold" fill="#000" stroke="none">@</text></svg>`,
+            building: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="12" height="18" rx="1"/><path d="M16 9h4v12h-4"/><path d="M8 7h1M11 7h1M8 11h1M11 11h1M8 15h1M11 15h1"/></svg>`,
+            user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M6.5 18.5c1.5-3 9.5-3 11 0"/></svg>`,
+            database: `<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v4c0 1.66 3.13 3 7 3s7-1.34 7-3V6c0 1.66-3.13 3-7 3S5 7.66 5 6z"/><path d="M5 12v4c0 1.66 3.13 3 7 3s7-1.34 7-3v-4c0 1.66-3.13 3-7 3s-7-1.34-7-3z"/></svg>`,
+            tools: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
+            document: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>`,
+            download: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`
+        };
 
-          if (pagina.titulo_pagina) {
-            const h2 = document.createElement('h2');
-            h2.textContent = pagina.titulo_pagina;
-            divPagina.appendChild(h2);
-          }
+        // Configuración inicial mínima limpia (solo se usa si no existe config.json en pCloud)
+        const DEFAULT_DATA = {
+            siteTitle: "TÉCNICOS INET",
+            siteFooter: "",
+            pages: [
+                {
+                    id: "pag_inicio",
+                    name: "INICIO",
+                    description: "",
+                    pwdHash: null,
+                    apartados: []
+                }
+            ]
+        };
 
-          const gridTarjetas = document.createElement('div');
-          gridTarjetas.classList.add('contenedor-tarjetas');
+        let appData = structuredClone(DEFAULT_DATA);
+        let activePageId = null;
+        let adminSelectedPageId = null;
+        let pendingUnlockPageId = null;
+        const unlockedPageIds = new Set();
 
-          if (pagina.tarjetas && pagina.tarjetas.length > 0) {
-            pagina.tarjetas.forEach(t => {
-              const tarjeta = document.createElement('div');
-              tarjeta.classList.add('tarjeta');
+        function isPageProtected(page) {
+            return Array.isArray(page?.pwdHash) && page.pwdHash.length > 0;
+        }
 
-              if (t.imagen) {
-                const img = document.createElement('img');
-                img.src = t.imagen;
-                img.classList.add('icono');
-                img.alt = t.titulo || 'Icono';
-                tarjeta.appendChild(img);
-              }
+        function isPageUnlocked(page) {
+            if (!isPageProtected(page)) return true;
+            return unlockedPageIds.has(page.id);
+        }
 
-              if (t.titulo) {
-                const h3 = document.createElement('h3');
-                h3.textContent = t.titulo;
-                tarjeta.appendChild(h3);
-              }
+        // Cargar configuración evitando caché del navegador
+        async function reloadFromServer(isAdminAction = false) {
+            try {
+                const cacheBuster = `?nocache=${Date.now()}_${Math.random().toString(36).substring(2)}`;
+                const response = await fetch(`config.json${cacheBuster}`, {
+                    method: 'GET',
+                    cache: 'no-store',
+                    headers: {
+                        'Cache-Control': 'no-cache, no-store, must-revalidate',
+                        'Pragma': 'no-cache',
+                        'Expires': '0'
+                    }
+                });
 
-              if (t.texto) {
-                const p = document.createElement('p');
-                p.textContent = t.texto;
-                tarjeta.appendChild(p);
-              }
+                if (response.ok) {
+                    const remoteData = await response.json();
+                    if (remoteData && Array.isArray(remoteData.pages)) {
+                        appData = remoteData;
+                        if (isAdminAction) {
+                            document.getElementById('adminStatusBanner').innerHTML = 
+                                `✅ <strong>config.json</strong> recargado correctamente desde pCloud (${new Date().toLocaleTimeString()}).`;
+                        }
+                    }
+                } else {
+                    console.warn("No se encontró config.json en el servidor, usando estructura base.");
+                }
+            } catch (err) {
+                console.warn("Cargando datos locales por defecto:", err);
+            }
 
-              if (t.boton_url && t.boton_texto) {
-                const btn = document.createElement('a');
-                btn.href = t.boton_url;
-                btn.textContent = t.boton_texto;
-                btn.classList.add('btn');
-                btn.target = "_blank";
-                btn.rel = "noopener noreferrer";
-                tarjeta.appendChild(btn);
-              }
+            if (!appData.pages.some(p => p.id === activePageId)) {
+                activePageId = appData.pages[0]?.id || null;
+            }
+            if (!appData.pages.some(p => p.id === adminSelectedPageId)) {
+                adminSelectedPageId = activePageId;
+            }
 
-              gridTarjetas.appendChild(tarjeta);
+            renderPublicView();
+            if (document.getElementById('adminModal').classList.contains('open')) {
+                renderAdminEditor();
+            }
+        }
+
+        // Intentar abrir una página desde las pestañas públicas
+        function handleTabClick(page) {
+            if (isPageUnlocked(page)) {
+                activePageId = page.id;
+                renderPublicView();
+            } else {
+                openPagePwdModal(page);
+            }
+        }
+
+        // Renderizar la vista pública
+        function renderPublicView() {
+            const titleText = appData.siteTitle !== undefined ? appData.siteTitle : "TÉCNICOS INET";
+            document.getElementById('siteMainTitle').textContent = titleText;
+            document.title = titleText || "CMS";
+
+            const footerEl = document.getElementById('siteFooter');
+            if (appData.siteFooter && appData.siteFooter.trim() !== '') {
+                footerEl.textContent = appData.siteFooter;
+                footerEl.style.display = 'block';
+            } else {
+                footerEl.style.display = 'none';
+            }
+
+            const tabsContainer = document.getElementById('pageTabs');
+            tabsContainer.innerHTML = '';
+
+            appData.pages.forEach(page => {
+                const btn = document.createElement('button');
+                btn.className = `tab-btn ${page.id === activePageId ? 'active' : ''}`;
+                const lockBadge = isPageProtected(page) ? (isPageUnlocked(page) ? '🔓 ' : '🔒 ') : '';
+                btn.textContent = lockBadge + page.name;
+                btn.onclick = () => handleTabClick(page);
+                tabsContainer.appendChild(btn);
             });
-          }
 
-          divPagina.appendChild(gridTarjetas);
-          contenedorPaginas.appendChild(divPagina);
-        });
-      })
-      .catch(error => {
-        console.error('Error al procesar el archivo:', error);
-        document.getElementById('contenido-paginas').innerHTML = 
-          '<p style="color: #ff8080; text-align: center;">Error al cargar las páginas desde web.txt.</p>';
-      });
+            const currentPage = appData.pages.find(p => p.id === activePageId);
+            const pageTitleEl = document.getElementById('currentPageTitle');
+            const pageDescEl = document.getElementById('currentPageDesc');
+            const contentArea = document.getElementById('pageContentArea');
 
-    function cambiarPagina(idPagina, botonPulsado) {
-      if (idPagina === 'PERSONAL') {
-        mostrarModalPassword((pass) => {
-          if (!pass) return;
+            if (!currentPage) {
+                pageTitleEl.textContent = "SIN PÁGINAS";
+                pageDescEl.style.display = 'none';
+                contentArea.innerHTML = '';
+                return;
+            }
 
-          if (btoa(pass) !== PASS_OFUSCADA) {
-            alert('Contraseña incorrecta.');
-            return;
-          }
+            pageTitleEl.textContent = currentPage.name;
 
-          activarPaginaVisible(idPagina, botonPulsado);
-        });
-      } else {
-        activarPaginaVisible(idPagina, botonPulsado);
-      }
-    }
+            if (!isPageUnlocked(currentPage)) {
+                pageDescEl.style.display = 'none';
+                contentArea.innerHTML = `
+                    <div class="locked-page-box">
+                        <div class="lock-icon">🔒</div>
+                        <h3>Contenido Protegido</h3>
+                        <p>Esta página requiere una contraseña para visualizar su contenido.</p>
+                        <button class="action-btn" onclick="openPagePwdModalById('${currentPage.id}')">INTRODUCIR CONTRASEÑA</button>
+                    </div>
+                `;
+                return;
+            }
 
-    function activarPaginaVisible(idPagina, botonPulsado) {
-      document.querySelectorAll('.pagina').forEach(p => p.classList.remove('activa'));
-      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+            if (currentPage.description && currentPage.description.trim() !== '') {
+                pageDescEl.textContent = currentPage.description;
+                pageDescEl.style.display = 'block';
+            } else {
+                pageDescEl.style.display = 'none';
+            }
 
-      document.getElementById(idPagina).classList.add('activa');
-      botonPulsado.classList.add('active');
-    }
+            const gridEl = document.createElement('div');
+            gridEl.className = 'cards-grid';
 
-    function mostrarModalPassword(callback) {
-      const modal = document.getElementById('password-modal');
-      const input = document.getElementById('modal-password-input');
-      const btnAccept = document.getElementById('modal-btn-accept');
-      const btnCancel = document.getElementById('modal-btn-cancel');
+            currentPage.apartados.forEach(ap => {
+                const card = document.createElement('div');
+                card.className = 'card';
 
-      input.value = '';
-      modal.style.display = 'flex';
-      input.focus();
+                // Icono o imagen personalizada
+                const iconDiv = document.createElement('div');
+                iconDiv.className = 'card-icon';
+                if (ap.iconType === 'custom' && ap.customImage) {
+                    const img = document.createElement('img');
+                    img.src = ap.customImage;
+                    img.alt = ap.title;
+                    iconDiv.appendChild(img);
+                } else {
+                    iconDiv.innerHTML = PRESET_ICONS[ap.iconType] || PRESET_ICONS.document;
+                }
+                card.appendChild(iconDiv);
 
-      function cerrar(pass) {
-        modal.style.display = 'none';
-        btnAccept.onclick = null;
-        btnCancel.onclick = null;
-        input.onkeydown = null;
-        callback(pass);
-      }
+                // Título del apartado
+                const titleDiv = document.createElement('div');
+                titleDiv.className = 'card-title';
+                titleDiv.textContent = ap.title;
+                card.appendChild(titleDiv);
 
-      btnAccept.onclick = () => cerrar(input.value);
-      btnCancel.onclick = () => cerrar(null);
-      
-      input.onkeydown = (e) => {
-        if (e.key === 'Enter') {
-          cerrar(input.value);
-        } else if (e.key === 'Escape') {
-          cerrar(null);
+                // Cuadro de texto multilínea explicativo
+                if (ap.explanation && ap.explanation.trim() !== '') {
+                    const expDiv = document.createElement('div');
+                    expDiv.className = 'card-explanation';
+                    expDiv.textContent = ap.explanation;
+                    card.appendChild(expDiv);
+                }
+
+                // Botones de enlace
+                const linksDiv = document.createElement('div');
+                linksDiv.className = 'card-links';
+                (ap.links || []).forEach(lnk => {
+                    if (!lnk.label && !lnk.url) return;
+                    const a = document.createElement('a');
+                    a.className = 'action-btn';
+                    a.textContent = lnk.label || 'ABRIR ENLACE';
+                    a.href = lnk.url || '#';
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                    linksDiv.appendChild(a);
+                });
+                card.appendChild(linksDiv);
+
+                gridEl.appendChild(card);
+            });
+
+            contentArea.innerHTML = '';
+            contentArea.appendChild(gridEl);
         }
-      };
-    }
-  </script>
+
+        // ================= MODALES DE CONTRASEÑA (ADMIN Y PÁGINAS) =================
+        function openAdminLoginModal() {
+            document.getElementById('adminPwdInput').value = '';
+            document.getElementById('loginError').style.display = 'none';
+            document.getElementById('loginModal').classList.add('open');
+            setTimeout(() => document.getElementById('adminPwdInput').focus(), 100);
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.remove('open');
+        }
+
+        function verifyAdminPassword() {
+            const input = document.getElementById('adminPwdInput').value;
+            if (_0xcheckAdmin(input)) {
+                closeLoginModal();
+                openAdminPanel();
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+
+        function openPagePwdModalById(pageId) {
+            const page = appData.pages.find(p => p.id === pageId);
+            if (page) openPagePwdModal(page);
+        }
+
+        function openPagePwdModal(page) {
+            pendingUnlockPageId = page.id;
+            document.getElementById('pagePwdPromptText').textContent = `Introduce la contraseña para acceder a "${page.name}"`;
+            document.getElementById('pagePwdInput').value = '';
+            document.getElementById('pagePwdError').style.display = 'none';
+            document.getElementById('pagePwdModal').classList.add('open');
+            setTimeout(() => document.getElementById('pagePwdInput').focus(), 100);
+        }
+
+        function closePagePwdModal() {
+            pendingUnlockPageId = null;
+            document.getElementById('pagePwdModal').classList.remove('open');
+        }
+
+        function verifyPagePassword() {
+            const page = appData.pages.find(p => p.id === pendingUnlockPageId);
+            if (!page) {
+                closePagePwdModal();
+                return;
+            }
+            const input = document.getElementById('pagePwdInput').value;
+            if (_0xverifyObfuscated(input, page.pwdHash)) {
+                unlockedPageIds.add(page.id);
+                activePageId = page.id;
+                closePagePwdModal();
+                renderPublicView();
+            } else {
+                document.getElementById('pagePwdError').style.display = 'block';
+            }
+        }
+
+        async function openAdminPanel() {
+            document.getElementById('adminModal').classList.add('open');
+            await reloadFromServer(true);
+            renderAdminEditor();
+        }
+
+        function closeAdminPanel() {
+            document.getElementById('adminModal').classList.remove('open');
+            renderPublicView();
+        }
+
+        // ================= LÓGICA DEL EDITOR CMS =================
+        function renderAdminEditor() {
+            document.getElementById('editSiteTitle').value = appData.siteTitle || '';
+            document.getElementById('editSiteFooter').value = appData.siteFooter || '';
+
+            const select = document.getElementById('adminPageSelect');
+            select.innerHTML = '';
+            appData.pages.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.textContent = (isPageProtected(p) ? '🔒 ' : '') + p.name;
+                if (p.id === adminSelectedPageId) opt.selected = true;
+                select.appendChild(opt);
+            });
+
+            const page = appData.pages.find(p => p.id === adminSelectedPageId);
+            const pageDetails = document.getElementById('pageDetailsEditor');
+            const apartadosList = document.getElementById('apartadosEditorList');
+
+            if (!page) {
+                pageDetails.style.display = 'none';
+                apartadosList.innerHTML = '<p>Crea una página para empezar.</p>';
+                return;
+            }
+
+            pageDetails.style.display = 'block';
+            document.getElementById('editPageName').value = page.name;
+            document.getElementById('editPageDesc').value = page.description || '';
+            document.getElementById('editPagePassword').value = '';
+            updatePagePwdBadge(page);
+
+            apartadosList.innerHTML = '';
+            page.apartados.forEach((ap, apIndex) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'apartado-editor-item';
+
+                itemDiv.innerHTML = `
+                    <div class="apartado-editor-header">
+                        <span>Apartado #${apIndex + 1}: ${escapeHtml(ap.title)}</span>
+                        <div style="display:flex; gap:6px;">
+                            <button class="btn-ui btn-secondary" onclick="moveApartado(${apIndex}, -1)" title="Subir">⬆️</button>
+                            <button class="btn-ui btn-secondary" onclick="moveApartado(${apIndex}, 1)" title="Bajar">⬇️</button>
+                            <button class="btn-ui btn-danger" onclick="deleteApartado(${apIndex})">Eliminar Apartado</button>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Título del Apartado</label>
+                            <input type="text" value="${escapeHtml(ap.title)}" oninput="updateApartadoField(${apIndex}, 'title', this.value)">
+                        </div>
+                        <div class="form-group">
+                            <label>Icono / Imagen</label>
+                            <select onchange="updateApartadoField(${apIndex}, 'iconType', this.value); renderAdminEditor();">
+                                <option value="mail" ${ap.iconType==='mail'?'selected':''}>Icono Correo (@)</option>
+                                <option value="building" ${ap.iconType==='building'?'selected':''}>Icono Edificio</option>
+                                <option value="user" ${ap.iconType==='user'?'selected':''}>Icono Usuario</option>
+                                <option value="database" ${ap.iconType==='database'?'selected':''}>Icono Servidor / Base de Datos</option>
+                                <option value="tools" ${ap.iconType==='tools'?'selected':''}>Icono Herramientas</option>
+                                <option value="document" ${ap.iconType==='document'?'selected':''}>Icono Documento</option>
+                                <option value="download" ${ap.iconType==='download'?'selected':''}>Icono Descarga</option>
+                                <option value="custom" ${ap.iconType==='custom'?'selected':''}>Imagen Personalizada (URL o Subir)</option>
+                            </select>
+                        </div>
+                    </div>
+                    ${ap.iconType === 'custom' ? `
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>URL de la imagen o subir archivo (se incrusta en el JSON)</label>
+                            <div style="display:flex; gap:8px;">
+                                <input type="text" placeholder="https://... o sube una imagen" value="${escapeHtml(ap.customImage || '')}" oninput="updateApartadoField(${apIndex}, 'customImage', this.value)">
+                                <label class="btn-ui btn-secondary" style="white-space:nowrap;">
+                                    📁 Subir Imagen
+                                    <input type="file" accept="image/*" style="display:none;" onchange="handleImageUpload(event, ${apIndex})">
+                                </label>
+                            </div>
+                        </div>
+                    </div>` : ''}
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Explicación / Notas (Multilínea - Opcional)</label>
+                            <textarea placeholder="Escribe aquí instrucciones, usuarios, notas o detalles..." oninput="updateApartadoField(${apIndex}, 'explanation', this.value)">${escapeHtml(ap.explanation || '')}</textarea>
+                        </div>
+                    </div>
+                    <div>
+                        <label style="font-size:12px; font-weight:700; color:#4a5568;">Botones / Enlaces a páginas o documentos:</label>
+                        <div id="links_container_${apIndex}"></div>
+                        <button class="btn-ui btn-primary" style="margin-top:8px; font-size:12px;" onclick="addLinkToApartado(${apIndex})">+ Añadir Botón de Enlace</button>
+                    </div>
+                `;
+
+                apartadosList.appendChild(itemDiv);
+
+                const linksContainer = itemDiv.querySelector(`#links_container_${apIndex}`);
+                (ap.links || []).forEach((lnk, lnkIndex) => {
+                    const row = document.createElement('div');
+                    row.className = 'link-row';
+                    row.innerHTML = `
+                        <input type="text" placeholder="Texto del botón (Ej: VER DOCUMENTO)" value="${escapeHtml(lnk.label || '')}" oninput="updateLinkField(${apIndex}, ${lnkIndex}, 'label', this.value)">
+                        <input type="text" placeholder="URL enlace o documento (https://...)" value="${escapeHtml(lnk.url || '')}" oninput="updateLinkField(${apIndex}, ${lnkIndex}, 'url', this.value)">
+                        <button class="btn-ui btn-danger" style="padding:5px 9px;" onclick="deleteLink(${apIndex}, ${lnkIndex})">✕</button>
+                    `;
+                    linksContainer.appendChild(row);
+                });
+            });
+        }
+
+        function updatePagePwdBadge(page) {
+            const badge = document.getElementById('pagePwdStatusBadge');
+            if (isPageProtected(page)) {
+                badge.innerHTML = `<span class="pwd-badge protected">🔒 Página protegida con contraseña (ofuscada en JSON)</span>`;
+            } else {
+                badge.innerHTML = `<span class="pwd-badge open">🌐 Página pública (sin contraseña)</span>`;
+            }
+        }
+
+        function setPagePassword(rawPwd) {
+            const page = appData.pages.find(p => p.id === adminSelectedPageId);
+            if (!page) return;
+            if (rawPwd && rawPwd.trim() !== '') {
+                page.pwdHash = _0xobfuscate(rawPwd);
+                unlockedPageIds.delete(page.id);
+                document.getElementById('editPagePassword').value = '';
+                renderAdminEditor();
+                renderPublicView();
+            }
+        }
+
+        function clearPagePassword() {
+            const page = appData.pages.find(p => p.id === adminSelectedPageId);
+            if (!page) return;
+            page.pwdHash = null;
+            unlockedPageIds.delete(page.id);
+            document.getElementById('editPagePassword').value = '';
+            renderAdminEditor();
+            renderPublicView();
+        }
+
+        function updateSiteTitle(val) {
+            appData.siteTitle = val;
+            renderPublicView();
+        }
+
+        function updateSiteFooter(val) {
+            appData.siteFooter = val;
+            renderPublicView();
+        }
+
+        function selectAdminPage(id) {
+            adminSelectedPageId = id;
+            activePageId = id;
+            renderAdminEditor();
+            renderPublicView();
+        }
+
+        function addNewPage() {
+            const name = prompt("Nombre de la nueva página (pestaña):");
+            if (!name || !name.trim()) return;
+            const newId = "pag_" + Date.now();
+            appData.pages.push({
+                id: newId,
+                name: name.trim().toUpperCase(),
+                description: "",
+                pwdHash: null,
+                apartados: []
+            });
+            adminSelectedPageId = newId;
+            activePageId = newId;
+            renderAdminEditor();
+            renderPublicView();
+        }
+
+        function deleteCurrentAdminPage() {
+            if (appData.pages.length <= 1) {
+                alert("Debe quedar al menos una página.");
+                return;
+            }
+            if (!confirm("¿Seguro que quieres eliminar esta página y todos sus apartados?")) return;
+            appData.pages = appData.pages.filter(p => p.id !== adminSelectedPageId);
+            adminSelectedPageId = appData.pages[0].id;
+            activePageId = adminSelectedPageId;
+            renderAdminEditor();
+            renderPublicView();
+        }
+
+        function updateCurrentPageMeta() {
+            const page = appData.pages.find(p => p.id === adminSelectedPageId);
+            if (!page) return;
+            page.name = document.getElementById('editPageName').value;
+            page.description = document.getElementById('editPageDesc').value;
+            renderPublicView();
+        }
+
+        function addNewApartado() {
+            const page = appData.pages.find(p => p.id === adminSelectedPageId);
+            if (!page) return;
+            page.apartados.push({
+                id: "ap_" + Date.now(),
+                title: "NUEVO APARTADO",
+                iconType: "document",
+                customImage: "",
+                explanation: "",
+                links: [{ label: "ABRIR ENLACE", url: "https://" }]
+            });
+            renderAdminEditor();
+            renderPublicView();
+        }
+
+        function deleteApartado(index) {
+            const page = appData.pages.find(p => p.id === adminSelectedPageId);
+            if (!page) return;
+            if (!confirm("¿Eliminar este apartado?")) return;
+            page.apartados.splice(index, 1);
+            renderAdminEditor();
+            renderPublicView();
+        }
+
+        function moveApartado(index, direction) {
+            const page = appData.pages.find(p => p.id === adminSelectedPageId);
+            if (!page) return;
+            const target = index + direction;
+            if (target < 0 || target >= page.apartados.length) return;
+            const temp = page.apartados[index];
+            page.apartados[index] = page.apartados[target];
+            page.apartados[target] = temp;
+            renderAdminEditor();
+            renderPublicView();
+        }
+
+        function updateApartadoField(apIndex, field, value) {
+            const page = appData.pages.find(p => p.id === adminSelectedPageId);
+            if (!page) return;
+            page.apartados[apIndex][field] = value;
+            renderPublicView();
+        }
+
+        function handleImageUpload(event, apIndex) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                updateApartadoField(apIndex, 'customImage', e.target.result);
+                renderAdminEditor();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function addLinkToApartado(apIndex) {
+            const page = appData.pages.find(p => p.id === adminSelectedPageId);
+            if (!page) return;
+            if (!page.apartados[apIndex].links) page.apartados[apIndex].links = [];
+            page.apartados[apIndex].links.push({ label: "VER DOCUMENTO", url: "https://" });
+            renderAdminEditor();
+            renderPublicView();
+        }
+
+        function updateLinkField(apIndex, lnkIndex, field, value) {
+            const page = appData.pages.find(p => p.id === adminSelectedPageId);
+            if (!page) return;
+            page.apartados[apIndex].links[lnkIndex][field] = value;
+            renderPublicView();
+        }
+
+        function deleteLink(apIndex, lnkIndex) {
+            const page = appData.pages.find(p => p.id === adminSelectedPageId);
+            if (!page) return;
+            page.apartados[apIndex].links.splice(lnkIndex, 1);
+            renderAdminEditor();
+            renderPublicView();
+        }
+
+        // ================= EXPORTAR E IMPORTAR JSON =================
+        function downloadJsonConfig() {
+            const jsonStr = JSON.stringify(appData, null, 2);
+            const blob = new Blob([jsonStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "config.json";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function importLocalJson(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && Array.isArray(parsed.pages)) {
+                        appData = parsed;
+                        unlockedPageIds.clear();
+                        adminSelectedPageId = appData.pages[0]?.id || null;
+                        activePageId = adminSelectedPageId;
+                        renderAdminEditor();
+                        renderPublicView();
+                        alert("Archivo JSON cargado en el editor.");
+                    } else {
+                        alert("El archivo JSON no tiene el formato válido.");
+                    }
+                } catch (err) {
+                    alert("Error al leer el archivo JSON.");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Iniciar aplicación cargando desde servidor sin caché
+        window.addEventListener('DOMContentLoaded', () => reloadFromServer(false));
+    </script>
 </body>
 </html>
