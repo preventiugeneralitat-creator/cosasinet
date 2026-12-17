@@ -7,7 +7,21 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>TÉCNICOS INET</title>
+    <script>
+        // Fuerza al navegador a pedir siempre index.html fresco al servidor (solo en ventana principal)
+        (function enforceFreshHtmlLoad() {
+            try {
+                if (window.self === window.top && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+                    const url = new URL(window.location.href);
+                    if (!url.searchParams.has('v')) {
+                        url.searchParams.set('v', Date.now().toString());
+                        window.location.replace(url.toString());
+                    }
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <title>MI SITIO WEB</title>
     <style>
         :root {
             --bg-blue: #004b79;
@@ -16,6 +30,11 @@
             --teal-btn-hover: #003759;
             --text-blue: #005a8d;
             --card-bg: #ffffff;
+            --card-text: #4a5568;
+            --page-text: #ffffff;
+            --page-desc-text: #d9eaf5;
+            --tab-active-bg: #ffffff;
+            --tab-active-text: #004b79;
             --border-light: rgba(255, 255, 255, 0.25);
         }
 
@@ -28,12 +47,52 @@
 
         body {
             background-color: var(--bg-blue);
-            color: #ffffff;
+            color: var(--page-text);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 30px 20px 30px;
+            padding: 30px 20px 50px;
+            transition: background-color 0.25s ease, color 0.25s ease;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body.editor-active {
+            padding-top: 85px;
+        }
+
+        .page-bg-wallpaper {
+            position: fixed;
+            inset: -24px;
+            z-index: -2;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: none;
+            transition: filter 0.25s ease, opacity 0.25s ease;
+        }
+
+        .page-bg-wallpaper.active {
+            display: block;
+        }
+
+        .page-bg-wallpaper.blurred {
+            filter: blur(14px) brightness(0.88);
+            transform: scale(1.04);
+        }
+
+        .page-bg-tint {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: rgba(15, 23, 42, 0.25);
+            display: none;
+            pointer-events: none;
+        }
+
+        .page-bg-tint.active {
+            display: block;
         }
 
         /* Botón discreto de Admin */
@@ -41,20 +100,113 @@
             position: fixed;
             top: 15px;
             right: 15px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: rgba(255, 255, 255, 0.7);
-            padding: 6px 10px;
-            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid var(--border-light);
+            color: var(--page-text);
+            padding: 7px 11px;
+            border-radius: 8px;
             cursor: pointer;
-            font-size: 14px;
+            font-size: 15px;
             transition: all 0.2s;
-            z-index: 100;
+            z-index: 900;
+            backdrop-filter: blur(4px);
         }
 
         .admin-trigger:hover {
-            background: rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        /* ================= BARRA FLOTANTE DE EDICIÓN VISUAL (ESTILO PÍLDORA) ================= */
+        .visual-editor-bar {
+            position: fixed;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 950;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: max-content;
+            max-width: 96vw;
+        }
+
+        .visual-editor-bar.active {
+            display: flex;
+        }
+
+        .mode-pill-group {
+            background: #0d1117;
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            border-radius: 999px;
+            padding: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+        }
+
+        .mode-pill-btn {
+            background: transparent;
+            border: none;
             color: #ffffff;
+            width: 50px;
+            height: 38px;
+            border-radius: 999px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .mode-pill-btn svg {
+            width: 21px;
+            height: 21px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .mode-pill-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .mode-pill-btn.active {
+            background: #3b4b5e;
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.35), inset 0 0 0 1px rgba(255,255,255,0.4);
+        }
+
+        .editor-quick-actions {
+            background: #0d1117;
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            border-radius: 999px;
+            padding: 5px 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+        }
+
+        .pill-action-btn {
+            border: none;
+            border-radius: 999px;
+            padding: 7px 13px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: opacity 0.2s;
+        }
+
+        .pill-action-btn:hover {
+            opacity: 0.9;
         }
 
         /* Cabecera */
@@ -62,11 +214,60 @@
             text-align: center;
             margin-bottom: 35px;
             width: 100%;
-            max-width: 1100px;
+            max-width: 1050px;
+        }
+
+        .header-shell {
+            width: 100%;
+            border-radius: 14px;
+            transition: all 0.25s ease;
+        }
+
+        .header-shell.photo-mode {
+            background-color: var(--bg-blue-dark);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+            overflow: hidden;
+            margin-bottom: 22px;
+            border: 1px solid var(--border-light);
+        }
+
+        .header-shell.photo-mode .header-top-bar {
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .header-shell.photo-mode .logo-title {
+            margin-bottom: 0;
+        }
+
+        .header-hero-banner {
+            width: 100%;
+            aspect-ratio: 1240 / 412;
+            max-height: 360px;
+            min-height: 170px;
+            background-color: #1e293b;
+            position: relative;
+            overflow: hidden;
+            display: none;
+        }
+
+        .header-shell.photo-mode .header-hero-banner {
+            display: block;
+        }
+
+        .header-hero-banner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
         .logo-title {
-            display: flex;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 12px;
@@ -75,13 +276,46 @@
             letter-spacing: 1px;
             margin-bottom: 22px;
             text-transform: uppercase;
+            color: var(--page-text);
+            padding: 6px 14px;
+            border-radius: 10px;
+            transition: background 0.2s;
         }
 
-        .logo-title svg {
+        body.editor-active .logo-title:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-title svg.brand-icon {
             width: 32px;
             height: 32px;
-            fill: #8ecae6;
+            fill: currentColor;
+            opacity: 0.85;
             flex-shrink: 0;
+        }
+
+        .inline-edit-chip {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            color: var(--page-text);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            gap: 4px;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+
+        .inline-edit-chip:hover {
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        body.editor-active .inline-edit-chip {
+            display: inline-flex;
         }
 
         /* Navegación de Páginas */
@@ -93,8 +327,8 @@
         }
 
         .tab-btn {
-            background-color: transparent;
-            color: #ffffff;
+            background-color: rgba(0, 0, 0, 0.18);
+            color: var(--page-text);
             border: 1px solid var(--border-light);
             padding: 10px 20px;
             border-radius: 6px;
@@ -107,16 +341,17 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
+            backdrop-filter: blur(4px);
         }
 
         .tab-btn:hover {
-            background-color: rgba(255, 255, 255, 0.12);
+            background-color: rgba(255, 255, 255, 0.18);
         }
 
         .tab-btn.active {
-            background-color: #ffffff;
-            color: var(--bg-blue);
-            border-color: #ffffff;
+            background-color: var(--tab-active-bg);
+            color: var(--tab-active-text);
+            border-color: var(--tab-active-bg);
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
         }
 
@@ -131,6 +366,11 @@
             border-bottom: 1px solid var(--border-light);
             padding-bottom: 12px;
             margin-bottom: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 12px;
         }
 
         .section-header h2 {
@@ -138,25 +378,29 @@
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.5px;
+            color: var(--page-text);
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
         }
 
         .page-description {
             margin-top: 8px;
             font-size: 14px;
-            color: #d9eaf5;
+            color: var(--page-desc-text);
             white-space: pre-line;
             line-height: 1.5;
+            width: 100%;
         }
 
         /* Pantalla de bloqueo de página */
         .locked-page-box {
-            background: rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.12);
             border: 1px solid var(--border-light);
             border-radius: 12px;
             padding: 45px 25px;
             text-align: center;
             max-width: 440px;
             margin: 30px auto;
+            backdrop-filter: blur(6px);
         }
 
         .locked-page-box .lock-icon {
@@ -171,17 +415,154 @@
 
         .locked-page-box p {
             font-size: 14px;
-            color: #d9eaf5;
+            color: var(--page-desc-text);
             margin-bottom: 20px;
         }
 
-        /* Grid de Apartados (Tarjetas) */
-        .cards-grid {
+        /* ================= CONTENEDOR DE BLOQUES Y TARJETAS ================= */
+        .blocks-flow {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            grid-template-columns: repeat(12, 1fr);
             gap: 24px;
         }
 
+        .block-wrapper {
+            position: relative;
+            grid-column: span 12;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .block-wrapper.is-card {
+            grid-column: span 4;
+        }
+
+        @media (max-width: 960px) {
+            .block-wrapper.is-card {
+                grid-column: span 6;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .block-wrapper.is-card {
+                grid-column: span 12;
+            }
+        }
+
+        /* Controles superpuestos de cada bloque en Modo Visual */
+        .block-overlay-change-type {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: #647b96;
+            color: #ffffff;
+            border: none;
+            border-bottom-left-radius: 12px;
+            border-top-right-radius: 12px;
+            padding: 7px 14px;
+            cursor: pointer;
+            z-index: 30;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 700;
+            transition: background 0.2s;
+        }
+
+        .block-overlay-change-type:hover {
+            background: #485d75;
+        }
+
+        .block-overlay-edit-btn {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #647b96;
+            color: #ffffff;
+            border: 2px solid #ffffff;
+            cursor: pointer;
+            z-index: 30;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: transform 0.15s, background 0.2s;
+        }
+
+        .block-overlay-edit-btn:hover {
+            background: var(--bg-blue);
+            transform: scale(1.08);
+        }
+
+        /* Franjas de Mover (Modo Mano) */
+        .move-strip-up, .move-strip-down {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 38px;
+            background: rgba(100, 123, 150, 0.88);
+            color: #ffffff;
+            border: none;
+            cursor: pointer;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .move-strip-up {
+            left: 0;
+            border-top-left-radius: 12px;
+            border-bottom-left-radius: 12px;
+        }
+
+        .move-strip-down {
+            right: 0;
+            border-top-right-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+
+        .move-strip-up:hover, .move-strip-down:hover {
+            background: rgba(0, 75, 121, 0.95);
+        }
+
+        .move-strip-up:disabled, .move-strip-down:disabled {
+            opacity: 0.25;
+            cursor: not-allowed;
+        }
+
+        /* Franja de Eliminar (Modo Papelera) */
+        .delete-strip-right {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            right: 0;
+            width: 46px;
+            background: rgba(185, 45, 45, 0.9);
+            color: #ffffff;
+            border: none;
+            border-top-right-radius: 12px;
+            border-bottom-right-radius: 12px;
+            cursor: pointer;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .delete-strip-right:hover {
+            background: #c53030;
+        }
+
+        /* ================= ESTILOS DE CADA TIPO DE BLOQUE ================= */
         .card {
             background-color: var(--card-bg);
             border-radius: 12px;
@@ -191,7 +572,8 @@
             align-items: center;
             text-align: center;
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
-            transition: transform 0.2s ease;
+            height: 100%;
+            transition: transform 0.2s ease, background-color 0.25s ease;
         }
 
         .card:hover {
@@ -205,7 +587,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #000000;
+            color: var(--text-blue);
         }
 
         .card-icon svg {
@@ -228,7 +610,7 @@
         }
 
         .card-explanation {
-            color: #4a5568;
+            color: var(--card-text);
             font-size: 13.5px;
             line-height: 1.45;
             margin-bottom: 18px;
@@ -261,10 +643,538 @@
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
             border: none;
             cursor: pointer;
+            text-align: center;
         }
 
         .action-btn:hover {
             background-color: var(--teal-btn-hover);
+        }
+
+        /* Contenedor para bloques anchos */
+        .content-block {
+            background-color: var(--card-bg);
+            color: var(--card-text);
+            border-radius: 12px;
+            padding: 28px 30px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+            transition: background-color 0.25s ease;
+        }
+
+        .content-block h3.block-heading {
+            color: var(--text-blue);
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .content-block p.block-body-text {
+            color: var(--card-text);
+            font-size: 15px;
+            line-height: 1.6;
+            white-space: pre-line;
+        }
+
+        /* Layouts imagen / PDF + texto */
+        .split-block {
+            display: flex;
+            gap: 26px;
+            align-items: center;
+        }
+
+        .split-block.reverse {
+            flex-direction: row-reverse;
+        }
+
+        .split-block .split-media {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(148, 163, 184, 0.16);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .split-block.img-small .split-media {
+            width: 190px;
+            min-height: 140px;
+        }
+
+        .split-block.img-large .split-media {
+            width: 44%;
+            min-height: 220px;
+        }
+
+        .split-block .split-media img {
+            width: 100%;
+            height: auto;
+            max-height: 520px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .zoomable-media {
+            cursor: zoom-in;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .zoomable-media:hover {
+            opacity: 0.94;
+        }
+
+        .media-zoom-hint {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(15, 23, 42, 0.82);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            pointer-events: none;
+            backdrop-filter: blur(4px);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Miniatura renderizada de primera página de PDF */
+        .pdf-thumb-wrapper {
+            width: 100%;
+            min-height: 170px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1f5f9;
+            cursor: pointer;
+            position: relative;
+            transition: opacity 0.2s ease;
+        }
+
+        .pdf-thumb-wrapper:hover {
+            opacity: 0.94;
+        }
+
+        .pdf-thumb-wrapper canvas {
+            width: 100%;
+            height: auto;
+            max-height: 540px;
+            display: block;
+            object-fit: contain;
+            background: #ffffff;
+        }
+
+        .gallery-grid .pdf-thumb-wrapper {
+            height: 210px;
+            min-height: 210px;
+        }
+
+        .gallery-grid .pdf-thumb-wrapper canvas {
+            width: 100%;
+            height: 100%;
+            max-height: 210px;
+            object-fit: contain;
+        }
+
+        .pdf-preview-fallback {
+            width: 100%;
+            min-height: 180px;
+            padding: 20px 14px;
+            background: #ffffff;
+            border: 2px dashed #cbd5e1;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-align: center;
+            cursor: pointer;
+            color: #1e293b;
+        }
+
+        .pdf-preview-badge {
+            background: #dc2626;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 6px;
+            letter-spacing: 0.8px;
+        }
+
+        @media (max-width: 720px) {
+            .content-block {
+                padding: 20px 16px;
+            }
+            .split-block, .split-block.reverse {
+                flex-direction: column;
+                gap: 16px;
+            }
+            .split-block.img-small .split-media,
+            .split-block.img-large .split-media {
+                width: 100%;
+                height: auto;
+                min-height: 0;
+            }
+            .split-block .split-media img {
+                width: 100%;
+                height: auto;
+                max-height: none;
+                object-fit: contain;
+            }
+        }
+
+        /* Galería */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-top: 12px;
+        }
+
+        .gallery-item-wrap {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            background: rgba(148, 163, 184, 0.12);
+        }
+
+        .gallery-grid img {
+            width: 100%;
+            height: 210px;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* Imagen / PDF ancho completo */
+        .full-image-box {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .full-image-box img {
+            width: 100%;
+            height: auto;
+            max-height: 680px;
+            object-fit: contain;
+            border-radius: 8px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        /* ================= VISOR LIGHTBOX DE IMAGEN CON ZOOM ================= */
+        .image-lightbox-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 10, 18, 0.94);
+            z-index: 2500;
+            display: none;
+            flex-direction: column;
+            backdrop-filter: blur(6px);
+        }
+
+        .image-lightbox-overlay.open {
+            display: flex;
+        }
+
+        .lightbox-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 18px;
+            background: rgba(15, 23, 42, 0.9);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .lightbox-title {
+            font-size: 14px;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .lightbox-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .lb-btn {
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+            padding: 7px 13px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .lb-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .lb-btn-close {
+            background: #dc2626;
+            border-color: #ef4444;
+        }
+
+        .lb-btn-close:hover {
+            background: #b91c1c;
+        }
+
+        .lightbox-viewport {
+            flex: 1;
+            overflow: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            touch-action: pan-x pan-y pinch-zoom;
+        }
+
+        .lightbox-viewport.zoomed {
+            align-items: flex-start;
+            justify-content: flex-start;
+        }
+
+        .lightbox-viewport img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 6px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+            transition: width 0.2s ease, max-width 0.2s ease, max-height 0.2s ease;
+            user-select: none;
+        }
+
+        /* Botón CTA */
+        .cta-block {
+            text-align: center;
+            padding: 24px;
+        }
+
+        .cta-pill-button {
+            display: inline-block;
+            background: var(--teal-btn);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 700;
+            padding: 15px 42px;
+            border-radius: 999px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .cta-pill-button:hover {
+            background: var(--teal-btn-hover);
+            transform: translateY(-2px);
+        }
+
+        /* Botones Sociales y Comunicaciones */
+        .social-icons-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 8px;
+        }
+
+        .social-circle-link {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            transition: transform 0.2s;
+        }
+
+        .social-circle-link:hover {
+            transform: scale(1.1);
+        }
+
+        .social-circle-link svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        /* Botón Mega con Imagen */
+        .mega-image-btn {
+            position: relative;
+            display: block;
+            border-radius: 10px;
+            overflow: hidden;
+            text-decoration: none;
+            min-height: 220px;
+            background: #e2e8f0;
+        }
+
+        .mega-image-btn img {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .mega-image-btn:hover img {
+            transform: scale(1.03);
+        }
+
+        .mega-image-caption {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0, 25, 45, 0.85) 0%, rgba(0, 25, 45, 0.15) 60%, transparent 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 22px;
+            color: #ffffff;
+        }
+
+        .mega-image-caption h4 {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .mega-image-readmore {
+            align-self: flex-end;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: underline;
+            color: #8ecae6;
+        }
+
+        /* Mapa y Vídeo */
+        .embed-responsive {
+            position: relative;
+            width: 100%;
+            padding-bottom: 50%;
+            height: 0;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #edf2f7;
+        }
+
+        .embed-responsive iframe,
+        .embed-responsive video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        /* Audio */
+        .audio-player-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+        }
+
+        .audio-player-box audio {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        /* Formulario de Contacto */
+        .contact-form-box {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .contact-field {
+            margin-bottom: 16px;
+        }
+
+        .contact-field label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--card-text);
+            margin-bottom: 6px;
+        }
+
+        .contact-field input,
+        .contact-field textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            font-size: 14.5px;
+            background: #ffffff;
+            color: #1a202c;
+        }
+
+        .contact-field textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .contact-submit-wrap {
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .contact-submit-btn {
+            background: var(--teal-btn);
+            color: #ffffff;
+            border: none;
+            padding: 12px 44px;
+            border-radius: 999px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .contact-submit-btn:hover {
+            background: var(--teal-btn-hover);
+        }
+
+        /* Botón grande para añadir bloque al final de la página */
+        .add-block-cta-bar {
+            margin-top: 28px;
+            text-align: center;
+        }
+
+        .btn-add-visual-block {
+            background: rgba(255, 255, 255, 0.14);
+            border: 2px dashed var(--border-light);
+            color: var(--page-text);
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .btn-add-visual-block:hover {
+            background: rgba(255, 255, 255, 0.25);
         }
 
         /* Pie de página */
@@ -276,16 +1186,475 @@
             border-top: 1px solid var(--border-light);
             text-align: center;
             font-size: 13px;
-            color: rgba(255, 255, 255, 0.8);
+            color: var(--page-desc-text);
             white-space: pre-line;
             line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
         }
 
-        /* ================= MODALES Y PANEL DE ADMINISTRACIÓN ================= */
+        /* ================= SELECTOR DE ENCABEZADO (FOTO VS DISEÑO) ================= */
+        .header-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.68);
+            display: none;
+            align-items: center;
+            justify-content: flex-end;
+            z-index: 1060;
+            padding: 20px;
+        }
+
+        .header-modal-overlay.open {
+            display: flex;
+        }
+
+        .header-config-drawer {
+            background: #2b4257;
+            color: #ffffff;
+            width: 100%;
+            max-width: 470px;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.55);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-mode-switch-bar {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            padding: 18px 16px 14px;
+            background: #233749;
+        }
+
+        .header-mode-tile {
+            background: transparent;
+            border: none;
+            color: #cbd5e1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 13.5px;
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+
+        .header-mode-tile.active {
+            color: #ffffff;
+        }
+
+        .header-tile-icon-box {
+            width: 72px;
+            height: 72px;
+            border-radius: 14px;
+            border: 3px solid #64748b;
+            background: linear-gradient(180deg, #ffffff 0%, #ffffff 42%, #475569 42%, #334155 100%);
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 4px;
+            transition: all 0.2s;
+        }
+
+        .header-mode-tile.active .header-tile-icon-box {
+            border-color: #ffffff;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.45);
+        }
+
+        .header-drawer-card {
+            background: #f8fafc;
+            color: #1e293b;
+            margin: 0 14px 14px;
+            border-radius: 14px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .header-drawer-hint {
+            font-size: 12.5px;
+            color: #475569;
+            line-height: 1.4;
+        }
+
+        .header-img-controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-dark-pill {
+            background: #1e354d;
+            color: #ffffff;
+            border: none;
+            border-radius: 999px;
+            padding: 9px 18px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-dark-pill:hover {
+            background: #142536;
+        }
+
+        .header-preview-box {
+            width: 100%;
+            height: 126px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #cbd5e1;
+            background: #e2e8f0;
+        }
+
+        .header-preview-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .header-presets-strip {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .header-preset-thumb {
+            width: 72px;
+            height: 40px;
+            border-radius: 6px;
+            object-fit: cover;
+            cursor: pointer;
+            border: 2px solid transparent;
+            flex-shrink: 0;
+        }
+
+        .header-preset-thumb:hover,
+        .header-preset-thumb.active {
+            border-color: #0284c7;
+            transform: scale(1.04);
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #0284c7;
+        }
+
+        .toggle-row.disabled-row {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        .ios-switch {
+            position: relative;
+            display: inline-block;
+            width: 46px;
+            height: 25px;
+            flex-shrink: 0;
+        }
+
+        .ios-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .ios-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #cbd5e1;
+            transition: .25s;
+            border-radius: 999px;
+        }
+
+        .ios-slider:before {
+            position: absolute;
+            content: "";
+            height: 19px;
+            width: 19px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .25s;
+            border-radius: 50%;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+        }
+
+        .ios-switch input:checked + .ios-slider {
+            background-color: #16a34a;
+        }
+
+        .ios-switch input:checked + .ios-slider:before {
+            transform: translateX(21px);
+        }
+
+        .header-drawer-actions {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 18px 16px;
+            background: #101720;
+        }
+
+        /* ================= SELECTOR DE COLORES + BOTÓN OJO PREVIEW ================= */
+        .color-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1050;
+            padding: 20px;
+        }
+
+        .color-modal-overlay.open {
+            display: flex;
+        }
+
+        .color-picker-window {
+            background: #f8fafc;
+            color: #1e293b;
+            width: 100%;
+            max-width: 780px;
+            max-height: 82vh;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .color-families-bar {
+            background: #2c3e50;
+            padding: 12px 14px 0;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            justify-content: space-around;
+        }
+
+        .family-tab-btn {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px 10px;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            transition: all 0.2s;
+            min-width: 82px;
+        }
+
+        .family-tab-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .family-tab-btn.active {
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        .palette-blob-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50% 45% 55% 40%;
+            border: 2px solid rgba(255, 255, 255, 0.65);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .palette-blob-icon::after {
+            content: '';
+            position: absolute;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #2c3e50;
+            bottom: 8px;
+            left: 16px;
+        }
+
+        .family-tab-btn.active .palette-blob-icon::after {
+            background: #f8fafc;
+        }
+
+        .color-swatches-grid {
+            padding: 22px;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 18px;
+            background: #e2eff7;
+        }
+
+        .swatch-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            border: 2.5px solid transparent;
+            transition: all 0.15s ease;
+        }
+
+        .swatch-card:hover {
+            background: rgba(255, 255, 255, 0.55);
+            transform: translateY(-2px);
+        }
+
+        .swatch-card.selected {
+            background: #cfe8fc;
+            border: 2.5px dotted #0284c7;
+        }
+
+        .swatch-mini-mockup {
+            width: 100%;
+            height: 122px;
+            border-radius: 10px;
+            padding: 10px 18px;
+            display: flex;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .swatch-inner-stage {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            gap: 8px;
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        .swatch-side-tabs {
+            width: 26%;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding-top: 8px;
+        }
+
+        .swatch-tab-pill {
+            height: 8px;
+            border-radius: 2px;
+        }
+
+        .swatch-card-box {
+            flex: 1;
+            border-radius: 4px;
+            padding: 9px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .swatch-title-bar {
+            height: 8px;
+            width: 85%;
+            border-radius: 2px;
+        }
+
+        .swatch-sub-bar {
+            height: 5px;
+            width: 50%;
+            border-radius: 2px;
+        }
+
+        .swatch-text-line {
+            height: 3.5px;
+            width: 92%;
+            border-radius: 2px;
+            opacity: 0.75;
+        }
+
+        .swatch-name-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .color-picker-footer-bar {
+            background: #f8fafc;
+            padding: 10px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #cbd5e1;
+        }
+
+        /* Botón flotante del Ojo (Preview Toggle) */
+        .floating-eye-btn {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1100;
+            background: #0f6cbd;
+            color: #ffffff;
+            border: 2px solid rgba(255, 255, 255, 0.7);
+            width: 78px;
+            height: 44px;
+            border-radius: 999px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+            transition: transform 0.15s, background 0.2s;
+        }
+
+        .floating-eye-btn.visible {
+            display: inline-flex;
+        }
+
+        .floating-eye-btn:hover {
+            background: #095496;
+            transform: translateX(-50%) scale(1.06);
+        }
+
+        .floating-eye-btn svg {
+            width: 26px;
+            height: 26px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        /* ================= MODALES GENERALES ================= */
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0, 20, 35, 0.8);
+            background: rgba(0, 20, 35, 0.82);
             display: none;
             align-items: center;
             justify-content: center;
@@ -309,7 +1678,7 @@
         }
 
         .login-box h3 {
-            color: var(--bg-blue);
+            color: #004b79;
             margin-bottom: 8px;
         }
 
@@ -328,6 +1697,114 @@
             font-size: 15px;
         }
 
+        .picker-modal {
+            background: #3a526a;
+            color: #ffffff;
+            width: 100%;
+            max-width: 820px;
+            max-height: 90vh;
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .picker-header {
+            background: #243647;
+            padding: 16px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .picker-body {
+            padding: 20px;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+            gap: 16px;
+        }
+
+        .template-option-card {
+            background: #ffffff;
+            color: #1a202c;
+            border-radius: 10px;
+            padding: 14px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .template-option-card:hover {
+            transform: translateY(-2px);
+            border-color: #8ecae6;
+        }
+
+        .template-option-card.selected {
+            border-color: #38bdf8;
+            background: #f0f9ff;
+        }
+
+        .template-option-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #004b79;
+        }
+
+        .template-preview-wireframe {
+            background: #f1f5f9;
+            border-radius: 6px;
+            padding: 10px;
+            height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        .wf-box {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        .wf-lines {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .wf-line {
+            height: 6px;
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        .wf-line.title {
+            width: 65%;
+            height: 8px;
+            background: #94a3b8;
+        }
+
+        .block-editor-modal {
+            background: #f8fafc;
+            color: #1a202c;
+            width: 100%;
+            max-width: 720px;
+            max-height: 90vh;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        }
+
         .admin-panel {
             background: #f4f7f9;
             color: #1a202c;
@@ -342,7 +1819,7 @@
         }
 
         .admin-header {
-            background: var(--bg-blue-dark);
+            background: #003759;
             color: #ffffff;
             padding: 16px 24px;
             display: flex;
@@ -387,7 +1864,7 @@
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 18px;
         }
 
         .admin-card {
@@ -399,7 +1876,7 @@
 
         .admin-card h3 {
             font-size: 15px;
-            color: var(--bg-blue);
+            color: #004b79;
             margin-bottom: 12px;
             border-bottom: 1px solid #edf2f7;
             padding-bottom: 8px;
@@ -436,7 +1913,18 @@
 
         .form-group textarea {
             resize: vertical;
-            min-height: 70px;
+            min-height: 75px;
+        }
+
+        .root-file-hint {
+            font-size: 11.5px;
+            color: #0369a1;
+            margin-top: 5px;
+            background: #f0f9ff;
+            padding: 6px 9px;
+            border-radius: 5px;
+            border: 1px solid #bae6fd;
+            line-height: 1.4;
         }
 
         .pwd-badge {
@@ -458,23 +1946,6 @@
             color: #4a5568;
         }
 
-        .apartado-editor-item {
-            border: 1px solid #cbd5e0;
-            background: #f8fafc;
-            border-radius: 8px;
-            padding: 14px;
-            margin-bottom: 14px;
-        }
-
-        .apartado-editor-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-            font-weight: 700;
-            color: var(--bg-blue);
-        }
-
         .link-row {
             display: flex;
             flex-wrap: wrap;
@@ -487,9 +1958,9 @@
             border: 1px solid #e2e8f0;
         }
 
-        .link-row input {
+        .link-row input, .link-row select {
             flex: 1;
-            min-width: 160px;
+            min-width: 140px;
             padding: 6px 8px;
             border: 1px solid #cbd5e0;
             border-radius: 4px;
@@ -508,37 +1979,213 @@
 </head>
 <body>
 
-    <button class="admin-trigger" onclick="openAdminLoginModal()" title="Administración">⚙️</button>
+    <!-- FONDO DE PANTALLA COMPLETA -->
+    <div class="page-bg-wallpaper" id="pageBgWallpaper"></div>
+    <div class="page-bg-tint" id="pageBgTint"></div>
+
+    <button class="admin-trigger" id="adminGearBtn" onclick="handleGearButtonClick()" title="Administración">⚙️</button>
+
+    <!-- BARRA FLOTANTE DE MODOS VISUALES -->
+    <div class="visual-editor-bar" id="visualEditorBar">
+        <div class="mode-pill-group">
+            <button class="mode-pill-btn active" id="modeBtnEdit" onclick="setEditorMode('edit')" title="Modo Editar bloques y cambiar diseño">
+                <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </button>
+            <button class="mode-pill-btn" id="modeBtnMove" onclick="setEditorMode('move')" title="Modo Mover bloques arriba o abajo">
+                <svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+            </button>
+            <button class="mode-pill-btn" id="modeBtnDelete" onclick="setEditorMode('delete')" title="Modo Eliminar bloques">
+                <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+            </button>
+        </div>
+
+        <div class="editor-quick-actions">
+            <button type="button" class="pill-action-btn btn-primary" onclick="openBlockTypePicker(null)">+ Añadir Bloque</button>
+            <button type="button" class="pill-action-btn" style="background:#0284c7;" onclick="openHeaderConfigModal()">🖼️ Encabezado</button>
+            <button type="button" class="pill-action-btn" style="background:#7c3aed;" onclick="openColorPickerModal()">🎨 Colores</button>
+            <button type="button" class="pill-action-btn btn-secondary" onclick="openAdminPanel()">📑 Páginas y Web</button>
+            <button type="button" class="pill-action-btn btn-success" onclick="downloadJsonConfig()">💾 Guardar config.json</button>
+            <button type="button" class="pill-action-btn btn-danger" onclick="exitVisualEditor()">Salir</button>
+        </div>
+    </div>
 
     <header>
-        <div class="logo-title">
-            <!-- Icono cabecera -->
-            <svg viewBox="0 0 24 24"><path d="M9 2v2H7v2H5v2H3v8h2v2h2v2h2v2h6v-2h2v-2h2v-2h2V8h-2V6h-2V4h-2V2H9zm0 4h6v2h2v8h-2v2H9v-2H7V8h2V6zm2 3v6h2V9h-2z"/></svg>
-            <span id="siteMainTitle">TÉCNICOS INET</span>
+        <div class="header-shell" id="headerShell">
+            <div class="header-top-bar">
+                <div class="logo-title">
+                    <svg class="brand-icon" viewBox="0 0 24 24"><path d="M9 2v2H7v2H5v2H3v8h2v2h2v2h2v2h6v-2h2v-2h2v-2h2V8h-2V6h-2V4h-2V2H9zm0 4h6v2h2v8h-2v2H9v-2H7V8h2V6zm2 3v6h2V9h-2z"/></svg>
+                    <span id="siteMainTitle">MI SITIO WEB</span>
+                    <button type="button" class="inline-edit-chip" onclick="promptEditSiteTitle()" title="Editar título de la web">✏️ Editar título</button>
+                </div>
+                <button type="button" class="inline-edit-chip" onclick="openHeaderConfigModal()" title="Cambiar encabezado Foto / Diseño">🖼️ Cambiar encabezado</button>
+            </div>
+            <div class="header-hero-banner" id="headerHeroBanner">
+                <img id="headerHeroImg" src="" alt="Imagen de encabezado">
+            </div>
         </div>
         <nav class="page-tabs" id="pageTabs"></nav>
     </header>
 
     <main>
         <div class="section-header">
-            <h2 id="currentPageTitle">CARGANDO...</h2>
-            <p class="page-description" id="currentPageDesc" style="display:none;"></p>
+            <div>
+                <h2 id="currentPageTitle">CARGANDO...</h2>
+                <p class="page-description" id="currentPageDesc" style="display:none;"></p>
+            </div>
         </div>
         <div id="pageContentArea"></div>
+        <div class="add-block-cta-bar" id="bottomAddBlockBar" style="display:none;">
+            <button type="button" class="btn-add-visual-block" onclick="openBlockTypePicker(null)">+ AÑADIR NUEVO BLOQUE A ESTA PÁGINA</button>
+        </div>
     </main>
 
-    <footer class="site-footer" id="siteFooter" style="display:none;"></footer>
+    <footer class="site-footer" id="siteFooter" style="display:none;">
+        <span id="siteFooterText"></span>
+        <button type="button" class="inline-edit-chip" onclick="openAdminPanel()" title="Editar pie de página">✏️ Editar pie de página</button>
+    </footer>
+
+    <!-- VISOR LIGHTBOX DE IMAGEN A PANTALLA COMPLETA CON ZOOM -->
+    <div class="image-lightbox-overlay" id="imageLightboxModal" onclick="if(event.target===this) closeImageLightbox()">
+        <div class="lightbox-toolbar">
+            <span class="lightbox-title" id="lightboxCaption">Vista completa</span>
+            <div class="lightbox-controls">
+                <button type="button" class="lb-btn" onclick="adjustLightboxZoom(-0.35)" title="Alejar">➖</button>
+                <button type="button" class="lb-btn" onclick="resetLightboxZoom()" title="Ajustar a pantalla">100%</button>
+                <button type="button" class="lb-btn" onclick="adjustLightboxZoom(0.35)" title="Ampliar">➕</button>
+                <button type="button" class="lb-btn lb-btn-close" onclick="closeImageLightbox()">✕ Cerrar</button>
+            </div>
+        </div>
+        <div class="lightbox-viewport" id="lightboxViewport" onclick="if(event.target===this) closeImageLightbox()">
+            <img id="lightboxFullImg" src="" alt="Imagen ampliada" ondblclick="toggleDoubleTapZoom()">
+        </div>
+    </div>
+
+    <!-- MODAL DE RESPALDO PARA COPIAR/DESCARGAR JSON -->
+    <div class="modal-overlay" id="jsonBackupModal" style="z-index: 2200;" onclick="if(event.target===this) closeJsonBackupModal()">
+        <div class="block-editor-modal" style="max-width:650px;">
+            <div class="admin-header">
+                <h2>💾 Archivo config.json generado</h2>
+                <button type="button" class="btn-ui btn-danger" onclick="closeJsonBackupModal()">Cerrar</button>
+            </div>
+            <div class="admin-body">
+                <p style="font-size:13.5px; color:#334155; line-height:1.45;">
+                    Si tu navegador bloqueó la descarga automática (habitual dentro de vistas previas o en móvil), pulsa <strong>Copiar JSON</strong> y pégalo en tu archivo <code>config.json</code>, o prueba <strong>Descargar enlace directo</strong>:
+                </p>
+                <textarea id="jsonBackupTextarea" readonly style="width:100%; height:240px; font-family:monospace; font-size:12px; padding:10px; border:1px solid #cbd5e1; border-radius:6px; background:#ffffff; color:#0f172a;"></textarea>
+                <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+                    <button type="button" class="btn-ui btn-primary" id="btnCopyJsonFallback" onclick="copyJsonBackupText()">📋 Copiar JSON</button>
+                    <a id="directDataUriDownloadLink" href="#" download="config.json" class="btn-ui btn-success" style="text-decoration:none; display:inline-flex; align-items:center;">⬇️ Descargar enlace directo</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CONFIGURACIÓN DE ENCABEZADO -->
+    <div class="header-modal-overlay" id="headerConfigModal">
+        <div class="header-config-drawer">
+            <div class="header-mode-switch-bar">
+                <button type="button" class="header-mode-tile" id="tileHeaderPhoto" onclick="selectHeaderType('photo')">
+                    <div class="header-tile-icon-box">
+                        <svg width="36" height="28" viewBox="0 0 24 24" fill="#94a3b8"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                    </div>
+                    <span>Encabezado<br>Foto</span>
+                </button>
+                <button type="button" class="header-mode-tile" id="tileHeaderDesign" onclick="selectHeaderType('design')">
+                    <div class="header-tile-icon-box">
+                        <svg width="36" height="28" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                    </div>
+                    <span>Encabezado<br>Diseño</span>
+                </button>
+            </div>
+
+            <div class="header-drawer-card" id="headerPhotoControlsCard">
+                <p class="header-drawer-hint">
+                    El encabezado recomendado es panorámico (1240 × 412 px). Selecciona el archivo o escribe su nombre (debe estar en la raíz junto a <strong>index.html</strong>):
+                </p>
+
+                <div class="header-img-controls-row">
+                    <label class="btn-dark-pill">
+                        Elegir archivo (nombre)
+                        <input type="file" accept=".jpg,.jpeg,.png,.gif,.webp,.svg,image/*" style="display:none;" onchange="handleHeaderFileUpload(event)">
+                    </label>
+
+                    <div class="toggle-row">
+                        <span>Habilitar</span>
+                        <label class="ios-switch">
+                            <input type="checkbox" id="chkHeaderEnabled" onchange="onHeaderToggleChange()">
+                            <span class="ios-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="header-preview-box">
+                    <img id="headerDrawerPreviewImg" src="" alt="Vista previa del encabezado">
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:4px;">
+                    <input type="text" id="headerCustomUrlInput" placeholder="Nombre en raíz (ej: cabecera.jpg) o URL" style="width:100%; padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:12.5px;" oninput="onHeaderUrlInput(this.value)">
+                    <span style="font-size:11px; color:#64748b;">Solo se guarda el nombre del archivo en el JSON para que no pese.</span>
+                </div>
+
+                <div>
+                    <div style="font-size:11.5px; font-weight:700; color:#64748b; margin-bottom:5px;">Muestras rápidas incluidas:</div>
+                    <div class="header-presets-strip" id="headerPresetsStrip"></div>
+                </div>
+
+                <div class="toggle-row" id="rowBgLargeScreens">
+                    <span>Usar como fondo en pantallas más grandes</span>
+                    <label class="ios-switch">
+                        <input type="checkbox" id="chkHeaderBgFull" onchange="onHeaderToggleChange()">
+                        <span class="ios-slider"></span>
+                    </label>
+                </div>
+
+                <div class="toggle-row" id="rowBgBlur">
+                    <span>Desenfocar el fondo</span>
+                    <label class="ios-switch">
+                        <input type="checkbox" id="chkHeaderBgBlur" onchange="onHeaderToggleChange()">
+                        <span class="ios-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="header-drawer-actions">
+                <button type="button" class="btn-dark-pill" style="background:#334155;" onclick="cancelHeaderConfigModal()">Cancelar</button>
+                <button type="button" class="btn-dark-pill" style="background:#0f6cbd;" onclick="applyHeaderConfigModal()">Aplicar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL SELECTOR DE PALETAS DE COLORES -->
+    <div class="color-modal-overlay" id="colorPickerModal">
+        <div class="color-picker-window">
+            <div class="color-families-bar" id="colorFamiliesBar"></div>
+            <div class="color-swatches-grid" id="colorSwatchesGrid"></div>
+            <div class="color-picker-footer-bar">
+                <span style="font-size:13px;font-weight:600;color:#475569;" id="currentSelectedThemeLabel">Tema actual: Azul Original</span>
+                <div style="display:flex;gap:8px;">
+                    <button type="button" class="btn-ui btn-secondary" onclick="applyColorTheme('default')">Restaurar Azul Original</button>
+                    <button type="button" class="btn-ui btn-success" onclick="closeColorPickerModal()">Aplicar y Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTÓN FLOTANTE DEL OJO PARA PREVISUALIZAR EL COLOR -->
+    <button type="button" class="floating-eye-btn" id="colorPreviewEyeBtn" onclick="toggleColorPreviewEye()" title="Previsualizar página / Volver al selector de colores">
+        <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
 
     <!-- MODAL DE CONTRASEÑA ADMINISTRADOR -->
     <div class="modal-overlay" id="loginModal">
         <div class="login-box">
             <h3>Acceso Administrador</h3>
-            <p class="sub">Introduce la clave maestra para editar el portal</p>
+            <p class="sub">Introduce la clave maestra para activar la edición</p>
             <input type="password" id="adminPwdInput" placeholder="Contraseña" onkeydown="if(event.key==='Enter') verifyAdminPassword()">
             <p id="loginError" style="color:#c53030; font-size:13px; margin-bottom:10px; display:none;">Contraseña incorrecta</p>
             <div style="display:flex; gap:10px; justify-content:center;">
-                <button class="btn-ui btn-primary" onclick="verifyAdminPassword()">Entrar</button>
-                <button class="btn-ui btn-secondary" onclick="closeLoginModal()">Cancelar</button>
+                <button type="button" class="btn-ui btn-primary" onclick="verifyAdminPassword()">Entrar</button>
+                <button type="button" class="btn-ui btn-secondary" onclick="closeLoginModal()">Cancelar</button>
             </div>
         </div>
     </div>
@@ -551,44 +2198,79 @@
             <input type="password" id="pagePwdInput" placeholder="Contraseña de la página" onkeydown="if(event.key==='Enter') verifyPagePassword()">
             <p id="pagePwdError" style="color:#c53030; font-size:13px; margin-bottom:10px; display:none;">Contraseña incorrecta</p>
             <div style="display:flex; gap:10px; justify-content:center;">
-                <button class="btn-ui btn-primary" onclick="verifyPagePassword()">Desbloquear</button>
-                <button class="btn-ui btn-secondary" onclick="closePagePwdModal()">Cancelar</button>
+                <button type="button" class="btn-ui btn-primary" onclick="verifyPagePassword()">Desbloquear</button>
+                <button type="button" class="btn-ui btn-secondary" onclick="closePagePwdModal()">Cancelar</button>
             </div>
         </div>
     </div>
 
-    <!-- MODAL PANEL DE ADMINISTRACIÓN -->
+    <!-- MODAL SELECTOR DE TIPO DE BLOQUE -->
+    <div class="modal-overlay" id="blockTypePickerModal">
+        <div class="picker-modal">
+            <div class="picker-header">
+                <h3 id="pickerModalTitle">Elige el tipo de bloque</h3>
+                <button type="button" class="btn-ui btn-danger" onclick="closeBlockTypePicker()">Cerrar</button>
+            </div>
+            <div class="picker-body" id="blockTemplatesGrid"></div>
+        </div>
+    </div>
+
+    <!-- MODAL EDITOR INDIVIDUAL DE UN BLOQUE -->
+    <div class="modal-overlay" id="singleBlockEditorModal">
+        <div class="block-editor-modal">
+            <div class="admin-header">
+                <h2 id="singleBlockEditorTitle">✏️ Editar Bloque</h2>
+                <button type="button" class="btn-ui btn-success" onclick="closeSingleBlockEditor()">Listo</button>
+            </div>
+            <div class="admin-body" id="singleBlockEditorBody"></div>
+        </div>
+    </div>
+
+    <!-- MODAL PANEL DE GESTIÓN DE PÁGINAS Y CONFIGURACIÓN GENERAL -->
     <div class="modal-overlay" id="adminModal">
         <div class="admin-panel">
             <div class="admin-header">
-                <h2>⚙️ Panel de Administración CMS</h2>
+                <h2>📑 Gestión de Páginas, Web y Archivo JSON</h2>
                 <div class="admin-toolbar">
-                    <button class="btn-ui btn-warning" onclick="reloadFromServer(true)">🔄 Recargar desde pCloud</button>
+                    <button type="button" class="btn-ui btn-primary" onclick="startFreshProject()">✨ Empezar web desde 0</button>
+                    <button type="button" class="btn-ui btn-warning" onclick="reloadFromServer(true)">🔄 Recargar desde servidor</button>
                     <label class="btn-ui btn-secondary" style="display:inline-flex; align-items:center;">
                         📂 Cargar JSON local
-                        <input type="file" accept=".json" style="display:none;" onchange="importLocalJson(event)">
+                        <input type="file" accept=".json,application/json" style="display:none;" onchange="importLocalJson(event)">
                     </label>
-                    <button class="btn-ui btn-success" onclick="downloadJsonConfig()">💾 Descargar config.json</button>
-                    <button class="btn-ui btn-danger" onclick="closeAdminPanel()">Cerrar</button>
+                    <button type="button" class="btn-ui btn-success" onclick="downloadJsonConfig()">💾 Guardar config.json</button>
+                    <button type="button" class="btn-ui btn-danger" onclick="closeAdminPanel()">Cerrar</button>
                 </div>
             </div>
 
             <div class="admin-body">
                 <div class="status-banner" id="adminStatusBanner">
-                    Configuración cargada directamente desde el servidor (sin caché). Recuerda descargar <strong>config.json</strong> y subirlo a tu carpeta pública de pCloud tras editar.
+                    Recuerda descargar <strong>config.json</strong> y subirlo a tu carpeta raíz junto con tus imágenes y archivos PDF sueltos.
                 </div>
 
-                <!-- 1. Datos Generales de la Web -->
+                <!-- 1. Datos Generales de la Web y Seguridad Admin -->
                 <div class="admin-card">
-                    <h3>1. Datos Generales de la Web (Título y Pie de Página)</h3>
+                    <h3>1. Datos Generales de la Web (Título, Pie de Página y Clave Administrador)</h3>
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Título Principal de la Web</label>
-                            <input type="text" id="editSiteTitle" oninput="updateSiteTitle(this.value)" placeholder="Ej: TÉCNICOS INET">
+                            <label>Título Principal de la Web (déjalo vacío para ocultarlo)</label>
+                            <input type="text" id="editSiteTitle" oninput="updateSiteTitle(this.value)" placeholder="Ej: MI PORTAL WEB">
                         </div>
                         <div class="form-group" style="flex:2;">
-                            <label>Pie de Página / Footer (Multilínea - Opcional)</label>
-                            <textarea id="editSiteFooter" oninput="updateSiteFooter(this.value)" placeholder="Ej: Soporte Técnico INET · Tel. 900 000 000 · soporte@ejemplo.com"></textarea>
+                            <label>Pie de Página / Footer (Multilínea - déjalo vacío para ocultarlo)</label>
+                            <textarea id="editSiteFooter" oninput="updateSiteFooter(this.value)" placeholder="Ej: © 2026 Mi Sitio Web · Todos los derechos reservados"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-row" style="margin-top:8px; padding-top:12px; border-top:1px dashed #e2e8f0;">
+                        <div class="form-group">
+                            <label>Nueva Contraseña Maestra del Administrador (se guarda cifrada en config.json)</label>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <input type="password" id="newAdminPwdInput" placeholder="Escribe nueva clave de administrador..." style="flex:1; min-width:200px;">
+                                <button type="button" class="btn-ui btn-primary" onclick="saveNewAdminPassword()">Actualizar Clave Admin</button>
+                                <button type="button" class="btn-ui btn-secondary" onclick="resetAdminPasswordToDefault()" title="Volver a la contraseña maestra original">Restaurar clave por defecto</button>
+                            </div>
+                            <div id="adminPwdStatusBadge"></div>
                         </div>
                     </div>
                 </div>
@@ -601,8 +2283,8 @@
                             <label>Seleccionar Página a Editar</label>
                             <select id="adminPageSelect" onchange="selectAdminPage(this.value)"></select>
                         </div>
-                        <button class="btn-ui btn-primary" onclick="addNewPage()">+ Nueva Página</button>
-                        <button class="btn-ui btn-danger" onclick="deleteCurrentAdminPage()">Eliminar Página</button>
+                        <button type="button" class="btn-ui btn-primary" onclick="addNewPage()">+ Nueva Página</button>
+                        <button type="button" class="btn-ui btn-danger" onclick="deleteCurrentAdminPage()">Eliminar Página</button>
                     </div>
 
                     <div id="pageDetailsEditor">
@@ -628,24 +2310,243 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- 3. Gestión de Apartados de la Página Seleccionada -->
-                <div class="admin-card">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                        <h3 style="border:none; margin:0; padding:0;">3. Apartados (Tarjetas) de esta Página</h3>
-                        <button class="btn-ui btn-primary" onclick="addNewApartado()">+ Añadir Apartado</button>
-                    </div>
-                    <div id="apartadosEditorList"></div>
-                </div>
             </div>
         </div>
     </div>
 
     <script>
+        // Marca de sesión única para evitar caché en imágenes, PDFs, vídeos, audios y JSON
+        let SESSION_CACHE_TOKEN = `${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+
+        function appendCacheBuster(url) {
+            if (!url) return url;
+            const sep = url.includes('?') ? '&' : '?';
+            return `${url}${sep}nocache=${SESSION_CACHE_TOKEN}`;
+        }
+
+        // ================= REGISTRO TEMPORAL EN SESIÓN PARA PREVISUALIZAR ARCHIVOS LOCALES =================
+        const sessionBlobRegistry = new Map();
+
+        function registerLocalFilePreview(file) {
+            if (!file) return;
+            if (sessionBlobRegistry.has(file.name)) {
+                try { URL.revokeObjectURL(sessionBlobRegistry.get(file.name)); } catch (e) {}
+            }
+            const blobUrl = URL.createObjectURL(file);
+            sessionBlobRegistry.set(file.name, blobUrl);
+        }
+
+        function resolveRootFileUrl(rawPath) {
+            if (!rawPath) return '';
+            const trimmed = rawPath.trim();
+            if (!trimmed) return '';
+
+            if (sessionBlobRegistry.has(trimmed)) {
+                return sessionBlobRegistry.get(trimmed);
+            }
+
+            if (/^(data:|blob:|mailto:|tel:|#)/i.test(trimmed)) {
+                return trimmed;
+            }
+
+            if (/^https?:\/\//i.test(trimmed)) {
+                return trimmed;
+            }
+
+            const baseRel = /^(\/|\.\/|\.\.\/)/.test(trimmed) ? trimmed : `./${trimmed}`;
+            return appendCacheBuster(baseRel);
+        }
+
+        function isPdfResource(rawPath, resolvedUrl = '') {
+            const checkStr = (s) => {
+                if (!s) return false;
+                const clean = s.trim().toLowerCase();
+                if (clean.startsWith('data:application/pdf')) return true;
+                const withoutQuery = clean.split('?')[0].split('#')[0];
+                return withoutQuery.endsWith('.pdf');
+            };
+            return checkStr(rawPath) || checkStr(resolvedUrl);
+        }
+
+        // ================= CARGA DE PDF.JS CON RESPALDO CDN Y RENDERIZADO DE MINIATURA =================
+        let currentLightboxScale = 1;
+        let pdfJsPromise = null;
+
+        function loadPdfJsLib() {
+            if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+            if (pdfJsPromise) return pdfJsPromise;
+
+            const tryLoadScript = (src, workerSrc) => new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.onload = () => {
+                    if (window.pdfjsLib) {
+                        window.pdfjsLib.GlobalWorkerOptions.workerSrc = workerSrc;
+                        resolve(window.pdfjsLib);
+                    } else {
+                        reject(new Error('pdfjsLib no disponible tras carga'));
+                    }
+                };
+                script.onerror = reject;
+                document.head.appendChild(script);
+            });
+
+            pdfJsPromise = tryLoadScript(
+                'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+                'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
+            ).catch(() => {
+                return tryLoadScript(
+                    'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js',
+                    'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js'
+                );
+            }).catch((err) => {
+                pdfJsPromise = null;
+                throw err;
+            });
+
+            return pdfJsPromise;
+        }
+
+        async function renderPdfThumbnailsInPage() {
+            const wrappers = document.querySelectorAll('.pdf-thumb-wrapper[data-pdf-url]');
+            if (!wrappers.length) return;
+
+            let pdfjs = null;
+            try {
+                pdfjs = await loadPdfJsLib();
+            } catch (libErr) {
+                console.warn('No se pudo cargar PDF.js:', libErr);
+            }
+
+            for (const wrap of wrappers) {
+                if (wrap.dataset.rendered === 'true') continue;
+                wrap.dataset.rendered = 'true';
+
+                const pdfUrl = wrap.dataset.pdfUrl;
+                const title = wrap.dataset.pdfTitle || 'Documento PDF';
+                const canvas = wrap.querySelector('canvas');
+
+                if (!pdfjs || !canvas) {
+                    renderPdfFallbackBox(wrap, title);
+                    continue;
+                }
+
+                try {
+                    const loadingTask = pdfjs.getDocument(pdfUrl);
+                    const pdf = await loadingTask.promise;
+                    const page = await pdf.getPage(1);
+
+                    const containerWidth = Math.max(wrap.clientWidth || 320, 260);
+                    const unscaledViewport = page.getViewport({ scale: 1 });
+                    const scale = (containerWidth / unscaledViewport.width) * Math.min(window.devicePixelRatio || 1, 2);
+                    const viewport = page.getViewport({ scale });
+
+                    canvas.width = viewport.width;
+                    canvas.height = viewport.height;
+                    const ctx = canvas.getContext('2d');
+                    await page.render({ canvasContext: ctx, viewport }).promise;
+                } catch (err) {
+                    renderPdfFallbackBox(wrap, title);
+                }
+            }
+        }
+
+        function renderPdfFallbackBox(wrap, title) {
+            wrap.innerHTML = `
+                <div class="pdf-preview-fallback">
+                    <span class="pdf-preview-badge">DOCUMENTO PDF</span>
+                    <div style="font-weight:700; font-size:13.5px;">${escapeHtml(title)}</div>
+                    <div style="font-size:12px; color:#475569;">Pulsa para abrir en el navegador</div>
+                </div>
+            `;
+        }
+
+        function openPdfInBrowser(rawPath) {
+            const url = resolveRootFileUrl(rawPath);
+            if (!url) return;
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        function openMediaViewer(rawPath, title) {
+            const src = resolveRootFileUrl(rawPath);
+            if (!src) return;
+            if (isPdfResource(rawPath, src)) {
+                openPdfInBrowser(rawPath);
+                return;
+            }
+            const modal = document.getElementById('imageLightboxModal');
+            const img = document.getElementById('lightboxFullImg');
+            const cap = document.getElementById('lightboxCaption');
+
+            cap.textContent = title && title.trim() !== '' ? title : 'Vista completa (usa + / - o pellizca para ampliar)';
+            img.src = src;
+            currentLightboxScale = 1;
+            applyLightboxScale();
+            modal.classList.add('open');
+        }
+
+        function closeImageLightbox() {
+            document.getElementById('imageLightboxModal').classList.remove('open');
+            document.getElementById('lightboxFullImg').src = '';
+        }
+
+        function adjustLightboxZoom(delta) {
+            currentLightboxScale = Math.min(4, Math.max(1, +(currentLightboxScale + delta).toFixed(2)));
+            applyLightboxScale();
+        }
+
+        function resetLightboxZoom() {
+            currentLightboxScale = 1;
+            applyLightboxScale();
+        }
+
+        function toggleDoubleTapZoom() {
+            currentLightboxScale = currentLightboxScale > 1 ? 1 : 2;
+            applyLightboxScale();
+        }
+
+        function applyLightboxScale() {
+            const img = document.getElementById('lightboxFullImg');
+            const vp = document.getElementById('lightboxViewport');
+            if (currentLightboxScale === 1) {
+                vp.classList.remove('zoomed');
+                img.style.width = 'auto';
+                img.style.maxWidth = '100%';
+                img.style.maxHeight = '100%';
+            } else {
+                vp.classList.add('zoomed');
+                img.style.maxWidth = 'none';
+                img.style.maxHeight = 'none';
+                img.style.width = `${Math.round(currentLightboxScale * 100)}%`;
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (document.getElementById('imageLightboxModal').classList.contains('open')) closeImageLightbox();
+                if (document.getElementById('jsonBackupModal').classList.contains('open')) closeJsonBackupModal();
+            }
+        });
+
+        function renderInteractiveMediaBox(rawPath, title, extraImgStyle = '') {
+            const resolvedSrc = resolveRootFileUrl(rawPath);
+            if (isPdfResource(rawPath, resolvedSrc)) {
+                return `
+                    <div class="pdf-thumb-wrapper" data-pdf-url="${escapeHtml(resolvedSrc)}" data-pdf-title="${escapeHtml(title || rawPath || 'Documento PDF')}" onclick="openPdfInBrowser('${escapeHtml(rawPath)}')" title="Pulsar para abrir el PDF en el navegador (permite pellizcar para ampliar)">
+                        <canvas></canvas>
+                        <span class="media-zoom-hint">📄 Abrir PDF</span>
+                    </div>
+                `;
+            }
+            return `
+                <img src="${escapeHtml(resolvedSrc)}" alt="${escapeHtml(title || '')}" style="${extraImgStyle}" class="zoomable-media" onclick="openMediaViewer('${escapeHtml(rawPath)}', '${escapeHtml(title || '')}')">
+                <span class="media-zoom-hint">🔍 Ampliar</span>
+            `;
+        }
+
         // ================= SISTEMA DE OFUSCACIÓN =================
         const _0x7e3b = [0x2f, 0x18, 0x14, 0x13, 0x12, 0x4f, 0x4d, 0x4f, 0x49];
 
-        // Ofuscar una contraseña cualquiera para guardarla en el JSON sin texto plano
         function _0xobfuscate(str) {
             if (!str) return null;
             const out = [];
@@ -655,7 +2556,6 @@
             return out;
         }
 
-        // Verificar contraseña introducida contra el array ofuscado
         function _0xverifyObfuscated(input, encodedArr) {
             if (!Array.isArray(encodedArr) || encodedArr.length === 0) return true;
             if (!input || input.length !== encodedArr.length) return false;
@@ -667,9 +2567,12 @@
             return diff === 0;
         }
 
-        // Verificar contraseña maestra del administrador
         function _0xcheckAdmin(s) {
-            if (!s || s.length !== _0x7e3b.length) return false;
+            if (!s) return false;
+            if (Array.isArray(appData.adminPwdHash) && appData.adminPwdHash.length > 0) {
+                return _0xverifyObfuscated(s, appData.adminPwdHash);
+            }
+            if (s.length !== _0x7e3b.length) return false;
             let ok = 0;
             for (let i = 0; i < s.length; i++) {
                 ok |= ((s.charCodeAt(i) ^ 0x7d) ^ _0x7e3b[i]);
@@ -677,7 +2580,414 @@
             return ok === 0;
         }
 
-        // Iconos predefinidos estilo imagen
+        // ================= MUESTRAS PANORÁMICAS PARA ENCABEZADO FOTO =================
+        const HEADER_PRESET_IMAGES = [
+            `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 412"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="%23f59e0b"/><stop offset="55%" stop-color="%23fde68a"/><stop offset="100%" stop-color="%2393c5fd"/></linearGradient></defs><rect width="1240" height="412" fill="url(%23sky)"/><path d="M0 260 Q320 130 640 240 T1240 190 L1240 412 L0 412 Z" fill="%2378350f"/><path d="M0 300 Q450 210 880 290 T1240 250 L1240 412 L0 412 Z" fill="%23451a03"/><circle cx="960" cy="110" r="46" fill="%23fef3c7" opacity="0.85"/></svg>`,
+            `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 412"><defs><linearGradient id="tech" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="%230f172a"/><stop offset="50%" stop-color="%231e3a8a"/><stop offset="100%" stop-color="%230284c7"/></linearGradient></defs><rect width="1240" height="412" fill="url(%23tech)"/><g stroke="%2338bdf8" stroke-width="2" opacity="0.35" fill="none"><circle cx="220" cy="200" r="120"/><circle cx="620" cy="206" r="170"/><circle cx="1020" cy="190" r="130"/><line x1="0" y1="206" x2="1240" y2="206"/><line x1="220" y1="0" x2="220" y2="412"/><line x1="620" y1="0" x2="620" y2="412"/><line x1="1020" y1="0" x2="1020" y2="412"/></g></svg>`,
+            `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 412"><defs><linearGradient id="nat" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="%23a7f3d0"/><stop offset="100%" stop-color="%23065f46"/></linearGradient></defs><rect width="1240" height="412" fill="url(%23nat)"/><path d="M0 280 Q300 160 620 270 T1240 220 L1240 412 L0 412 Z" fill="%23064e3b"/><path d="M0 330 Q420 240 850 320 T1240 290 L1240 412 L0 412 Z" fill="%23022c22"/></svg>`,
+            `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 412"><defs><linearGradient id="abs" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="%234c1d95"/><stop offset="50%" stop-color="%23be185d"/><stop offset="100%" stop-color="%23f97316"/></linearGradient></defs><rect width="1240" height="412" fill="url(%23abs)"/><circle cx="320" cy="90" r="210" fill="%23ffffff" opacity="0.12"/><circle cx="920" cy="340" r="240" fill="%23ffffff" opacity="0.14"/></svg>`
+        ];
+
+        let headerBackupSnapshot = null;
+
+        function ensureHeaderConfig() {
+            if (!appData.headerConfig) {
+                appData.headerConfig = {
+                    enabled: false,
+                    imageUrl: HEADER_PRESET_IMAGES[0],
+                    bgFullScreen: false,
+                    bgBlur: false
+                };
+            }
+            return appData.headerConfig;
+        }
+
+        function applyHeaderVisuals() {
+            const hc = ensureHeaderConfig();
+            const shell = document.getElementById('headerShell');
+            const heroImg = document.getElementById('headerHeroImg');
+            const bgWall = document.getElementById('pageBgWallpaper');
+            const bgTint = document.getElementById('pageBgTint');
+
+            const rawImg = (hc.imageUrl && hc.imageUrl.trim() !== '') ? hc.imageUrl : HEADER_PRESET_IMAGES[0];
+            const imgSrc = resolveRootFileUrl(rawImg);
+
+            if (hc.enabled) {
+                shell.classList.add('photo-mode');
+                heroImg.src = imgSrc;
+
+                if (hc.bgFullScreen) {
+                    bgWall.style.backgroundImage = `url("${imgSrc}")`;
+                    bgWall.classList.add('active');
+                    bgTint.classList.add('active');
+                    bgWall.classList.toggle('blurred', !!hc.bgBlur);
+                } else {
+                    bgWall.classList.remove('active', 'blurred');
+                    bgTint.classList.remove('active');
+                }
+            } else {
+                shell.classList.remove('photo-mode');
+                bgWall.classList.remove('active', 'blurred');
+                bgTint.classList.remove('active');
+            }
+        }
+
+        function openHeaderConfigModal() {
+            const hc = ensureHeaderConfig();
+            headerBackupSnapshot = JSON.parse(JSON.stringify(hc));
+            document.getElementById('headerConfigModal').classList.add('open');
+            syncHeaderDrawerUI();
+        }
+
+        function cancelHeaderConfigModal() {
+            if (headerBackupSnapshot) {
+                appData.headerConfig = headerBackupSnapshot;
+                applyHeaderVisuals();
+            }
+            document.getElementById('headerConfigModal').classList.remove('open');
+        }
+
+        function applyHeaderConfigModal() {
+            headerBackupSnapshot = null;
+            applyHeaderVisuals();
+            document.getElementById('headerConfigModal').classList.remove('open');
+        }
+
+        function selectHeaderType(mode) {
+            const hc = ensureHeaderConfig();
+            hc.enabled = (mode === 'photo');
+            if (hc.enabled && !hc.imageUrl) {
+                hc.imageUrl = HEADER_PRESET_IMAGES[0];
+            }
+            applyHeaderVisuals();
+            syncHeaderDrawerUI();
+        }
+
+        function onHeaderToggleChange() {
+            const hc = ensureHeaderConfig();
+            hc.enabled = document.getElementById('chkHeaderEnabled').checked;
+            hc.bgFullScreen = document.getElementById('chkHeaderBgFull').checked;
+            hc.bgBlur = document.getElementById('chkHeaderBgBlur').checked;
+
+            if (!hc.bgFullScreen) {
+                hc.bgBlur = false;
+                document.getElementById('chkHeaderBgBlur').checked = false;
+            }
+            applyHeaderVisuals();
+            syncHeaderDrawerUI();
+        }
+
+        function onHeaderUrlInput(val) {
+            const hc = ensureHeaderConfig();
+            hc.imageUrl = val.trim() || HEADER_PRESET_IMAGES[0];
+            hc.enabled = true;
+            applyHeaderVisuals();
+            syncHeaderDrawerUI();
+        }
+
+        function handleHeaderFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            registerLocalFilePreview(file);
+            const hc = ensureHeaderConfig();
+            hc.imageUrl = file.name;
+            hc.enabled = true;
+            applyHeaderVisuals();
+            syncHeaderDrawerUI();
+        }
+
+        function syncHeaderDrawerUI() {
+            const hc = ensureHeaderConfig();
+            const rawImg = (hc.imageUrl && hc.imageUrl.trim() !== '') ? hc.imageUrl : HEADER_PRESET_IMAGES[0];
+            const imgSrc = resolveRootFileUrl(rawImg);
+
+            document.getElementById('tileHeaderPhoto').classList.toggle('active', !!hc.enabled);
+            document.getElementById('tileHeaderDesign').classList.toggle('active', !hc.enabled);
+
+            document.getElementById('chkHeaderEnabled').checked = !!hc.enabled;
+            document.getElementById('chkHeaderBgFull').checked = !!hc.bgFullScreen;
+            document.getElementById('chkHeaderBgBlur').checked = !!hc.bgBlur;
+
+            document.getElementById('headerDrawerPreviewImg').src = imgSrc;
+            const urlInput = document.getElementById('headerCustomUrlInput');
+            if (!rawImg.startsWith('data:')) {
+                urlInput.value = rawImg;
+            } else {
+                urlInput.value = '';
+            }
+
+            const rowFull = document.getElementById('rowBgLargeScreens');
+            const rowBlur = document.getElementById('rowBgBlur');
+            rowFull.classList.toggle('disabled-row', !hc.enabled);
+            rowBlur.classList.toggle('disabled-row', !hc.enabled || !hc.bgFullScreen);
+
+            const strip = document.getElementById('headerPresetsStrip');
+            strip.innerHTML = '';
+            HEADER_PRESET_IMAGES.forEach((src, i) => {
+                const img = document.createElement('img');
+                img.src = src;
+                img.className = `header-preset-thumb ${rawImg === src ? 'active' : ''}`;
+                img.title = `Muestra ${i + 1}`;
+                img.onclick = () => {
+                    hc.imageUrl = src;
+                    hc.enabled = true;
+                    applyHeaderVisuals();
+                    syncHeaderDrawerUI();
+                };
+                strip.appendChild(img);
+            });
+        }
+
+        // ================= CATÁLOGO COMPLETO DE PALETAS DE COLORES =================
+        const COLOR_FAMILIES = [
+            {
+                id: 'metal',
+                name: 'Metal',
+                blobGradient: 'radial-gradient(circle at 35% 35%, #ffffff 0%, #cbd5e1 45%, #475569 100%)',
+                themes: [
+                    { id: 'metal_01', name: 'Metal 01', bg: '#d4d4d8', stage: '#f4f4f5', card: '#ffffff', title: '#52525b', text: '#27272a', btn: '#52525b', pageText: '#18181b', pageDesc: '#3f3f46', border: 'rgba(0,0,0,0.2)' },
+                    { id: 'metal_02', name: 'Metal 02', bg: '#f4f4f5', stage: '#fafafa', card: '#ffffff', title: '#18181b', text: '#3f3f46', btn: '#27272a', pageText: '#18181b', pageDesc: '#52525b', border: 'rgba(0,0,0,0.18)' },
+                    { id: 'metal_03', name: 'Metal 03', bg: '#3f4c54', stage: '#56646d', card: '#d1e0ea', title: '#334155', text: '#1e293b', btn: '#475569', pageText: '#ffffff', pageDesc: '#cbd5e1', border: 'rgba(255,255,255,0.25)' },
+                    { id: 'metal_04', name: 'Metal 04', bg: '#6e808c', stage: '#9eb0bc', card: '#d0e3ef', title: '#0284c7', text: '#334155', btn: '#0284c7', pageText: '#ffffff', pageDesc: '#e2e8f0', border: 'rgba(255,255,255,0.3)' },
+                    { id: 'metal_05', name: 'Metal 05', bg: '#a3b3be', stage: '#64727b', card: '#d1e1eb', title: '#475569', text: '#1e293b', btn: '#475569', pageText: '#ffffff', pageDesc: '#f1f5f9', border: 'rgba(255,255,255,0.35)' },
+                    { id: 'metal_06', name: 'Metal 06', bg: '#7d8e98', stage: '#a5b5bf', card: '#495861', title: '#d1e1eb', text: '#e2e8f0', btn: '#2b363d', pageText: '#ffffff', pageDesc: '#f1f5f9', border: 'rgba(255,255,255,0.3)' },
+                    { id: 'metal_07', name: 'Metal 07', bg: '#7c8b94', stage: '#a4b4be', card: '#697881', title: '#dbeafe', text: '#f1f5f9', btn: '#334155', pageText: '#ffffff', pageDesc: '#e2e8f0', border: 'rgba(255,255,255,0.3)' },
+                    { id: 'metal_08', name: 'Metal 08', bg: '#aab9c2', stage: '#94a4ae', card: '#cddde7', title: '#475569', text: '#1e293b', btn: '#475569', pageText: '#1e293b', pageDesc: '#334155', border: 'rgba(0,0,0,0.2)' }
+                ]
+            },
+            {
+                id: 'fuego',
+                name: 'Fuego',
+                blobGradient: 'radial-gradient(circle at 35% 35%, #ef4444 0%, #f97316 55%, #fdba74 100%)',
+                themes: [
+                    { id: 'fire_01', name: 'Fire 01', bg: '#5a0c08', stage: '#75120d', card: '#f8f5f4', title: '#b91c1c', text: '#292524', btn: '#991b1b', pageText: '#ffffff', pageDesc: '#fecaca', border: 'rgba(255,255,255,0.25)' },
+                    { id: 'fire_02', name: 'Fire 02', bg: '#f5a3c0', stage: '#fb8db4', card: '#ffffff', title: '#db2777', text: '#374151', btn: '#be185d', pageText: '#4a0424', pageDesc: '#831843', border: 'rgba(131,24,67,0.25)' },
+                    { id: 'fire_03', name: 'Fire 03', bg: '#63616b', stage: '#6e5760', card: '#d1e1ec', title: '#9f4a54', text: '#334155', btn: '#883a44', pageText: '#ffffff', pageDesc: '#e2e8f0', border: 'rgba(255,255,255,0.25)' },
+                    { id: 'fire_04', name: 'Fire 04', bg: '#cbb1b4', stage: '#cfc3cb', card: '#d2e3ee', title: '#a8646c', text: '#475569', btn: '#94525a', pageText: '#3f2327', pageDesc: '#5c373c', border: 'rgba(63,35,39,0.2)' },
+                    { id: 'fire_05', name: 'Fire 05', bg: '#c5be7e', stage: '#556570', card: '#d1e2ed', title: '#a39747', text: '#334155', btn: '#8c8035', pageText: '#ffffff', pageDesc: '#f1f5f9', border: 'rgba(255,255,255,0.3)' },
+                    { id: 'fire_06', name: 'Fire 06', bg: '#7f505a', stage: '#aca2ad', card: '#495660', title: '#e08e99', text: '#e2e8f0', btn: '#9e5864', pageText: '#ffffff', pageDesc: '#f1f5f9', border: 'rgba(255,255,255,0.3)' },
+                    { id: 'fire_07', name: 'Fire 07', bg: '#69646d', stage: '#93777c', card: '#d0e1ec', title: '#9e626a', text: '#334155', btn: '#854d55', pageText: '#ffffff', pageDesc: '#e2e8f0', border: 'rgba(255,255,255,0.28)' },
+                    { id: 'fire_08', name: 'Fire 08', bg: '#b49c89', stage: '#bfb08d', card: '#d2e2ed', title: '#b87d56', text: '#3f3f46', btn: '#9c6440', pageText: '#292524', pageDesc: '#44403c', border: 'rgba(41,37,36,0.2)' }
+                ]
+            },
+            {
+                id: 'tierra',
+                name: 'Tierra',
+                blobGradient: 'radial-gradient(circle at 35% 35%, #d6a868 0%, #a47543 55%, #6b4724 100%)',
+                themes: [
+                    { id: 'earth_01', name: 'Earth 01', bg: '#7b5237', stage: '#a57c5b', card: '#fdf8f0', title: '#8c4a27', text: '#3e2723', btn: '#7b4122', pageText: '#ffffff', pageDesc: '#f5ebe0', border: 'rgba(255,255,255,0.28)' },
+                    { id: 'earth_02', name: 'Earth 02', bg: '#d4c6b4', stage: '#ece3d7', card: '#faf7f2', title: '#786743', text: '#3f3a32', btn: '#6b5b38', pageText: '#3f3a32', pageDesc: '#5c5549', border: 'rgba(63,58,50,0.2)' },
+                    { id: 'earth_03', name: 'Earth 03', bg: '#5a6669', stage: '#8d8f82', card: '#d1e1ec', title: '#6b705c', text: '#2f3e46', btn: '#585d4b', pageText: '#ffffff', pageDesc: '#e2e8f0', border: 'rgba(255,255,255,0.25)' },
+                    { id: 'earth_04', name: 'Earth 04', bg: '#b4b0b5', stage: '#73747a', card: '#d1e2ed', title: '#7a6c72', text: '#334155', btn: '#5e5257', pageText: '#ffffff', pageDesc: '#f1f5f9', border: 'rgba(255,255,255,0.28)' },
+                    { id: 'earth_05', name: 'Earth 05', bg: '#9ea06d', stage: '#556368', card: '#d1e2ed', title: '#999748', text: '#2f3e46', btn: '#7c7a35', pageText: '#ffffff', pageDesc: '#f1f5f9', border: 'rgba(255,255,255,0.28)' },
+                    { id: 'earth_06', name: 'Earth 06', bg: '#9d8973', stage: '#bcbcb6', card: '#3f4f58', title: '#d6c1a9', text: '#e2e8f0', btn: '#7d6954', pageText: '#ffffff', pageDesc: '#f1f5f9', border: 'rgba(255,255,255,0.3)' },
+                    { id: 'earth_07', name: 'Earth 07', bg: '#7f7d75', stage: '#7c847d', card: '#7d8182', title: '#e2e8f0', text: '#f8fafc', btn: '#52524c', pageText: '#ffffff', pageDesc: '#e2e8f0', border: 'rgba(255,255,255,0.28)' },
+                    { id: 'earth_08', name: 'Earth 08', bg: '#928a81', stage: '#b3b7b6', card: '#918377', title: '#e0eef5', text: '#f8fafc', btn: '#665b51', pageText: '#ffffff', pageDesc: '#f1f5f9', border: 'rgba(255,255,255,0.3)' }
+                ]
+            },
+            {
+                id: 'bosque',
+                name: 'Bosque',
+                blobGradient: 'radial-gradient(circle at 35% 35%, #b5cc4e 0%, #7da036 55%, #486b47 100%)',
+                themes: [
+                    { id: 'forest_01', name: 'Forest 01', bg: '#c3c9ae', stage: '#9eb072', card: '#ffffff', title: '#486342', text: '#293325', btn: '#486342', pageText: '#1f2b1c', pageDesc: '#384a33', border: 'rgba(31,43,28,0.22)' },
+                    { id: 'forest_02', name: 'Forest 02', bg: '#d6deb4', stage: '#9cb366', card: '#f7f7eb', title: '#4e5e26', text: '#2d3616', btn: '#556b26', pageText: '#2d3616', pageDesc: '#465424', border: 'rgba(45,54,22,0.22)' },
+                    { id: 'forest_03', name: 'Forest 03', bg: '#627369', stage: '#7b867a', card: '#d1e1ec', title: '#5c7858', text: '#29382c', btn: '#4a6347', pageText: '#ffffff', pageDesc: '#e2e8f0', border: 'rgba(255,255,255,0.28)' },
+                    { id: 'forest_04', name: 'Forest 04', bg: '#b4d182', stage: '#9bb870', card: '#cde0d9', title: '#7d7858', text: '#2f3e34', btn: '#5c7a44', pageText: '#23331a', pageDesc: '#374f29', border: 'rgba(35,51,26,0.2)' },
+                    { id: 'forest_05', name: 'Forest 05', bg: '#51736e', stage: '#45595e', card: '#d1e2ed', title: '#4d8a78', text: '#243b38', btn: '#3b6e5f', pageText: '#ffffff', pageDesc: '#e2e8f0', border: 'rgba(255,255,255,0.28)' },
+                    { id: 'forest_06', name: 'Forest 06', bg: '#4b928b', stage: '#8cb5b6', card: '#3c5259', title: '#84d2c5', text: '#e2e8f0', btn: '#36756f', pageText: '#ffffff', pageDesc: '#f1f5f9', border: 'rgba(255,255,255,0.3)' },
+                    { id: 'forest_07', name: 'Forest 07', bg: '#a9b672', stage: '#89a7a8', card: '#aab874', title: '#3b6998', text: '#1e293b', btn: '#3b6998', pageText: '#1e293b', pageDesc: '#334155', border: 'rgba(30,41,59,0.22)' },
+                    { id: 'forest_08', name: 'Forest 08', bg: '#7b7d72', stage: '#5f7367', card: '#6e8c6d', title: '#d9edf7', text: '#f8fafc', btn: '#486348', pageText: '#ffffff', pageDesc: '#e2e8f0', border: 'rgba(255,255,255,0.28)' }
+                ]
+            },
+            {
+                id: 'cielo',
+                name: 'Cielo',
+                blobGradient: 'radial-gradient(circle at 35% 35%, #7db4f5 0%, #5698d4 55%, #46a3b5 100%)',
+                themes: [
+                    { id: 'sky_01', name: 'Sky 01', bg: '#8ea6b4', stage: '#e3e8eb', card: '#ffffff', title: '#186a94', text: '#1e293b', btn: '#186a94', pageText: '#1e293b', pageDesc: '#334155', border: 'rgba(30,41,59,0.2)' },
+                    { id: 'sky_02', name: 'Sky 02', bg: '#a8d1e0', stage: '#c7e3ec', card: '#f3f8fa', title: '#266d7e', text: '#1e3a44', btn: '#266d7e', pageText: '#184652', pageDesc: '#2a5f6e', border: 'rgba(24,70,82,0.2)' },
+                    { id: 'sky_03', name: 'Sky 03', bg: '#78bdd1', stage: '#569fb3', card: '#d1e2ed', title: '#298099', text: '#1e3a47', btn: '#247187', pageText: '#ffffff', pageDesc: '#e0f2fe', border: 'rgba(255,255,255,0.3)' },
+                    { id: 'sky_04', name: 'Sky 04', bg: '#67bbc7', stage: '#b5c7a3', card: '#d1e2ed', title: '#2b8a96', text: '#243b42', btn: '#257782', pageText: '#ffffff', pageDesc: '#f0f9ff', border: 'rgba(255,255,255,0.3)' },
+                    { id: 'sky_05', name: 'Sky 05', bg: '#77a2d6', stage: '#536c85', card: '#d2e2ee', title: '#4272b8', text: '#1e293b', btn: '#37609c', pageText: '#ffffff', pageDesc: '#e0f2fe', border: 'rgba(255,255,255,0.3)' },
+                    { id: 'sky_06', name: 'Sky 06', bg: '#7196b4', stage: '#9eb6c9', card: '#435a6b', title: '#93c5fd', text: '#e2e8f0', btn: '#2c4c66', pageText: '#ffffff', pageDesc: '#f1f5f9', border: 'rgba(255,255,255,0.3)' },
+                    { id: 'sky_07', name: 'Sky 07', bg: '#6a8b96', stage: '#517682', card: '#a8b7ba', title: '#2c4f59', text: '#1e293b', btn: '#3a626e', pageText: '#ffffff', pageDesc: '#e2e8f0', border: 'rgba(255,255,255,0.28)' },
+                    { id: 'sky_08', name: 'Sky 08', bg: '#85827f', stage: '#6e9da3', card: '#c4dce3', title: '#1d8a99', text: '#1e293b', btn: '#197582', pageText: '#ffffff', pageDesc: '#e2e8f0', border: 'rgba(255,255,255,0.28)' }
+                ]
+            },
+            {
+                id: 'oceano',
+                name: 'Océano',
+                blobGradient: 'radial-gradient(circle at 35% 35%, #3b82f6 0%, #1d4ed8 55%, #4338ca 100%)',
+                themes: [
+                    { id: 'ocean_01', name: 'Ocean 01', bg: '#5a5878', stage: '#3e446b', card: '#ffffff', title: '#2d336b', text: '#1e1b4b', btn: '#313873', pageText: '#ffffff', pageDesc: '#e0e7ff', border: 'rgba(255,255,255,0.28)' },
+                    { id: 'ocean_02', name: 'Ocean 02', bg: '#a89fd1', stage: '#b5b4e6', card: '#ffffff', title: '#5b4b9c', text: '#2e2654', btn: '#5b4b9c', pageText: '#231c42', pageDesc: '#3b306e', border: 'rgba(35,28,66,0.22)' },
+                    { id: 'ocean_03', name: 'Ocean 03', bg: '#7385ab', stage: '#9ab6db', card: '#d1e1ec', title: '#4368a8', text: '#1e293b', btn: '#38578f', pageText: '#ffffff', pageDesc: '#e2e8f0', border: 'rgba(255,255,255,0.3)' },
+                    { id: 'ocean_04', name: 'Ocean 04', bg: '#4e6778', stage: '#63859c', card: '#c4dbe6', title: '#3b6e8c', text: '#1e293b', btn: '#2f5973', pageText: '#ffffff', pageDesc: '#e2e8f0', border: 'rgba(255,255,255,0.28)' },
+                    { id: 'ocean_05', name: 'Ocean 05', bg: '#728bb5', stage: '#526885', card: '#d1e2ed', title: '#4d6ea8', text: '#1e293b', btn: '#3d588a', pageText: '#ffffff', pageDesc: '#e2e8f0', border: 'rgba(255,255,255,0.3)' },
+                    { id: 'ocean_06', name: 'Ocean 06', bg: '#4b7696', stage: '#4a83b5', card: '#3f5c73', title: '#bae6fd', text: '#f1f5f9', btn: '#2b4a63', pageText: '#ffffff', pageDesc: '#e0f2fe', border: 'rgba(255,255,255,0.3)' },
+                    { id: 'ocean_07', name: 'Ocean 07', bg: '#84a2e6', stage: '#6885cc', card: '#cdddf0', title: '#3b5998', text: '#1e293b', btn: '#324b82', pageText: '#ffffff', pageDesc: '#eff6ff', border: 'rgba(255,255,255,0.32)' },
+                    { id: 'ocean_08', name: 'Ocean 08', bg: '#57586e', stage: '#665e7a', card: '#9c9fb3', title: '#3c2a56', text: '#1e1b2e', btn: '#4c386b', pageText: '#ffffff', pageDesc: '#e2e8f0', border: 'rgba(255,255,255,0.28)' }
+                ]
+            },
+            {
+                id: 'fantasia',
+                name: 'Fantasía',
+                blobGradient: 'radial-gradient(circle at 30% 30%, #fb923c 0%, #ec4899 55%, #4b5563 100%)',
+                themes: [
+                    { id: 'fantasy_01', name: 'Fantasy 01', bg: '#000000', stage: '#0a0a0a', card: '#141414', title: '#e6c260', text: '#f3e5ab', btn: '#b8860b', pageText: '#e6c260', pageDesc: '#d4af37', border: 'rgba(230,194,96,0.35)' },
+                    { id: 'fantasy_02', name: 'Fantasy 02', bg: '#459196', stage: '#cfaec4', card: '#f7edb2', title: '#a62666', text: '#2d3748', btn: '#1d7874', pageText: '#ffffff', pageDesc: '#fefcbf', border: 'rgba(255,255,255,0.35)' },
+                    { id: 'fantasy_03', name: 'Fantasy 03', bg: '#4e5d66', stage: '#9b6c8c', card: '#d1e1ec', title: '#994776', text: '#2d3748', btn: '#7d365e', pageText: '#ffffff', pageDesc: '#f1f5f9', border: 'rgba(255,255,255,0.28)' },
+                    { id: 'fantasy_04', name: 'Fantasy 04', bg: '#49827b', stage: '#b3c2cc', card: '#d1e2ed', title: '#8c7a46', text: '#2d3748', btn: '#3b736c', pageText: '#ffffff', pageDesc: '#e2e8f0', border: 'rgba(255,255,255,0.3)' },
+                    { id: 'fantasy_05', name: 'Fantasy 05', bg: '#55697d', stage: '#435563', card: '#3a4a54', title: '#b7d98c', text: '#e2e8f0', btn: '#2b6cb0', pageText: '#ffffff', pageDesc: '#cbd5e1', border: 'rgba(255,255,255,0.28)' },
+                    { id: 'fantasy_06', name: 'Fantasy 06', bg: '#a8905c', stage: '#877d64', card: '#cfc576', title: '#43535c', text: '#1e293b', btn: '#43535c', pageText: '#ffffff', pageDesc: '#fef9c3', border: 'rgba(255,255,255,0.3)' },
+                    { id: 'fantasy_07', name: 'Fantasy 07', bg: '#62769c', stage: '#cce0f0', card: '#dceaf5', title: '#4c5e8a', text: '#1e293b', btn: '#4c5e8a', pageText: '#1e293b', pageDesc: '#334155', border: 'rgba(30,41,59,0.22)' },
+                    { id: 'fantasy_08', name: 'Fantasy 08', bg: '#b59360', stage: '#5b7366', card: '#6e916f', title: '#e6d38a', text: '#f8fafc', btn: '#4a664b', pageText: '#ffffff', pageDesc: '#fef3c7', border: 'rgba(255,255,255,0.3)' }
+                ]
+            }
+        ];
+
+        const DEFAULT_INET_THEME = {
+            id: 'default',
+            name: 'Azul Original',
+            bg: '#004b79',
+            stage: '#003759',
+            card: '#ffffff',
+            title: '#005a8d',
+            text: '#4a5568',
+            btn: '#004b79',
+            pageText: '#ffffff',
+            pageDesc: '#d9eaf5',
+            border: 'rgba(255, 255, 255, 0.25)'
+        };
+
+        let activeColorFamilyId = 'metal';
+        let isPreviewingColorEye = false;
+
+        function findThemeById(themeId) {
+            if (!themeId || themeId === 'default') return DEFAULT_INET_THEME;
+            for (const fam of COLOR_FAMILIES) {
+                const found = fam.themes.find(t => t.id === themeId);
+                if (found) return found;
+            }
+            return DEFAULT_INET_THEME;
+        }
+
+        function applyColorTheme(themeId, saveToData = true) {
+            const theme = findThemeById(themeId);
+            if (saveToData) {
+                appData.themeId = theme.id;
+            }
+
+            const root = document.documentElement;
+            root.style.setProperty('--bg-blue', theme.bg);
+            root.style.setProperty('--bg-blue-dark', theme.stage);
+            root.style.setProperty('--teal-btn', theme.btn);
+            root.style.setProperty('--teal-btn-hover', theme.stage);
+            root.style.setProperty('--text-blue', theme.title);
+            root.style.setProperty('--card-bg', theme.card);
+            root.style.setProperty('--card-text', theme.text);
+            root.style.setProperty('--page-text', theme.pageText);
+            root.style.setProperty('--page-desc-text', theme.pageDesc);
+            root.style.setProperty('--tab-active-bg', theme.card);
+            root.style.setProperty('--tab-active-text', theme.title);
+            root.style.setProperty('--border-light', theme.border);
+
+            const labelEl = document.getElementById('currentSelectedThemeLabel');
+            if (labelEl) {
+                labelEl.textContent = `Tema seleccionado: ${theme.name}`;
+            }
+
+            if (document.getElementById('colorPickerModal').classList.contains('open')) {
+                renderColorSwatches();
+            }
+        }
+
+        function openColorPickerModal() {
+            const currentId = appData.themeId || 'default';
+            for (const fam of COLOR_FAMILIES) {
+                if (fam.themes.some(t => t.id === currentId)) {
+                    activeColorFamilyId = fam.id;
+                    break;
+                }
+            }
+            isPreviewingColorEye = false;
+            document.getElementById('colorPickerModal').classList.add('open');
+            document.getElementById('colorPreviewEyeBtn').classList.add('visible');
+            renderColorFamiliesBar();
+            renderColorSwatches();
+        }
+
+        function closeColorPickerModal() {
+            isPreviewingColorEye = false;
+            document.getElementById('colorPickerModal').classList.remove('open');
+            document.getElementById('colorPreviewEyeBtn').classList.remove('visible');
+        }
+
+        function toggleColorPreviewEye() {
+            const modal = document.getElementById('colorPickerModal');
+            isPreviewingColorEye = !isPreviewingColorEye;
+            if (isPreviewingColorEye) {
+                modal.classList.remove('open');
+            } else {
+                modal.classList.add('open');
+            }
+        }
+
+        function renderColorFamiliesBar() {
+            const bar = document.getElementById('colorFamiliesBar');
+            bar.innerHTML = '';
+            COLOR_FAMILIES.forEach(fam => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `family-tab-btn ${fam.id === activeColorFamilyId ? 'active' : ''}`;
+                btn.innerHTML = `
+                    <span>${fam.name}</span>
+                    <div class="palette-blob-icon" style="background:${fam.blobGradient};"></div>
+                `;
+                btn.onclick = () => {
+                    activeColorFamilyId = fam.id;
+                    renderColorFamiliesBar();
+                    renderColorSwatches();
+                };
+                bar.appendChild(btn);
+            });
+        }
+
+        function renderColorSwatches() {
+            const grid = document.getElementById('colorSwatchesGrid');
+            grid.innerHTML = '';
+            const fam = COLOR_FAMILIES.find(f => f.id === activeColorFamilyId) || COLOR_FAMILIES[0];
+            const currentId = appData.themeId || 'default';
+
+            fam.themes.forEach(t => {
+                const card = document.createElement('div');
+                card.className = `swatch-card ${t.id === currentId ? 'selected' : ''}`;
+                card.innerHTML = `
+                    <div class="swatch-mini-mockup" style="background:${t.bg};">
+                        <div class="swatch-inner-stage" style="background:${t.stage};">
+                            <div class="swatch-side-tabs">
+                                <div class="swatch-tab-pill" style="background:${t.card};border-left:4px solid ${t.title};"></div>
+                                <div class="swatch-tab-pill" style="background:${t.btn};"></div>
+                                <div class="swatch-tab-pill" style="background:${t.btn};opacity:0.8;"></div>
+                            </div>
+                            <div class="swatch-card-box" style="background:${t.card};">
+                                <div class="swatch-title-bar" style="background:${t.title};"></div>
+                                <div class="swatch-sub-bar" style="background:${t.btn};"></div>
+                                <div class="swatch-text-line" style="background:${t.text};"></div>
+                                <div class="swatch-text-line" style="background:${t.text};"></div>
+                                <div class="swatch-text-line" style="background:${t.text};width:75%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swatch-name-label">${t.name}</div>
+                `;
+                card.onclick = () => applyColorTheme(t.id, true);
+                grid.appendChild(card);
+            });
+        }
+
+        // ================= ICONOS PREDEFINIDOS Y PLANTILLAS =================
         const PRESET_ICONS = {
             mail: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="16" height="12" rx="2"/><path d="M2 6l8 5 8-5"/><circle cx="18" cy="16" r="4" fill="#fff"/><text x="15.5" y="18.5" font-size="7" font-weight="bold" fill="#000" stroke="none">@</text></svg>`,
             building: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="12" height="18" rx="1"/><path d="M16 9h4v12h-4"/><path d="M8 7h1M11 7h1M8 11h1M11 11h1M8 15h1M11 15h1"/></svg>`,
@@ -688,10 +2998,52 @@
             download: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`
         };
 
-        // Configuración inicial mínima limpia (solo se usa si no existe config.json en pCloud)
+        const SOCIAL_NETWORKS = {
+            facebook:  { name: 'Facebook',  color: '#1877F2', svg: '<svg viewBox="0 0 24 24"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>' },
+            linkedin:  { name: 'LinkedIn',  color: '#0A66C2', svg: '<svg viewBox="0 0 24 24"><path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM7 8.48H3V21h4V8.48zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68z"/></svg>' },
+            tiktok:    { name: 'TikTok',    color: '#111111', svg: '<svg viewBox="0 0 24 24"><path d="M16.6 5.82s.51.5 0 0A4.278 4.278 0 0 1 15.54 3h-3.09v12.4a2.592 2.592 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg>' },
+            x:         { name: 'X / Twitter', color: '#000000', svg: '<svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>' },
+            instagram: { name: 'Instagram', color: '#E4405F', svg: '<svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>' },
+            youtube:   { name: 'YouTube',   color: '#FF0000', svg: '<svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>' },
+            whatsapp:  { name: 'WhatsApp',  color: '#25D366', svg: '<svg viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>' },
+            telegram:  { name: 'Telegram',  color: '#26A5E4', svg: '<svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>' },
+            messenger: { name: 'Messenger', color: '#00B2FF', svg: '<svg viewBox="0 0 24 24"><path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.13.26.35.27.57l.05 1.78c.04.57.61.94 1.13.71l1.98-.87c.17-.08.36-.1.55-.06.91.25 1.87.38 2.88.38 5.64 0 10-4.13 10-9.7S17.64 2 12 2zm6 7.46l-2.93 4.67c-.47.73-1.47.92-2.17.4l-2.33-1.75a.6.6 0 0 0-.72 0l-3.15 2.4c-.42.32-.97-.18-.69-.63l2.93-4.67c.47-.73 1.47-.92 2.17-.4l2.33 1.75a.6.6 0 0 0 .72 0l3.15-2.4c.42-.32.97.18.69.63z"/></svg>' },
+            email:     { name: 'Email',     color: '#004b79', svg: '<svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>' },
+            phone:     { name: 'Teléfono',  color: '#2f855a', svg: '<svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>' }
+        };
+
+        const BLOCK_TEMPLATES = [
+            { type: 'card', label: 'Tarjeta de Recurso (Estándar)', wireframe: `<div style="text-align:center;"><div class="wf-box" style="width:24px;height:24px;margin:0 auto 5px;"></div><div class="wf-line title" style="width:60px;margin:0 auto 4px;"></div><div class="wf-line" style="width:50px;height:12px;margin:0 auto;background:#004b79;"></div></div>` },
+            { type: 'text_title', label: 'Texto + Título', wireframe: `<div class="wf-lines"><div class="wf-line title"></div><div class="wf-line"></div><div class="wf-line" style="width:85%;"></div></div>` },
+            { type: 'img_small_left', label: 'Imagen / PDF pequeño izq. + Texto der.', wireframe: `<div class="wf-box" style="width:44px;height:44px;"></div><div class="wf-lines"><div class="wf-line title"></div><div class="wf-line"></div><div class="wf-line"></div></div>` },
+            { type: 'img_small_right', label: 'Texto izq. + Imagen / PDF pequeño der.', wireframe: `<div class="wf-lines"><div class="wf-line title"></div><div class="wf-line"></div><div class="wf-line"></div></div><div class="wf-box" style="width:44px;height:44px;"></div>` },
+            { type: 'img_large_left', label: 'Imagen / PDF grande izq. + Texto der.', wireframe: `<div class="wf-box" style="width:46%;height:52px;"></div><div class="wf-lines"><div class="wf-line title"></div><div class="wf-line"></div><div class="wf-line"></div></div>` },
+            { type: 'img_large_right', label: 'Texto izq. + Imagen / PDF grande der.', wireframe: `<div class="wf-lines"><div class="wf-line title"></div><div class="wf-line"></div><div class="wf-line"></div></div><div class="wf-box" style="width:46%;height:52px;"></div>` },
+            { type: 'title_only', label: 'Solo un Título', wireframe: `<div class="wf-lines"><div class="wf-line title" style="width:55%;height:11px;"></div></div>` },
+            { type: 'text_only', label: 'Texto (sin título)', wireframe: `<div class="wf-lines"><div class="wf-line"></div><div class="wf-line"></div><div class="wf-line" style="width:75%;"></div></div>` },
+            { type: 'gallery', label: 'Galería de Imágenes / PDFs', wireframe: `<div class="wf-box" style="flex:1;height:46px;"></div><div class="wf-box" style="flex:1;height:46px;"></div><div class="wf-box" style="flex:1;height:46px;"></div>` },
+            { type: 'full_image', label: 'Imagen / PDF de ancho completo', wireframe: `<div class="wf-box" style="width:100%;height:54px;"></div>` },
+            { type: 'cta_button', label: 'Botón de llamada a la acción', wireframe: `<div class="wf-box" style="width:75%;height:28px;border-radius:999px;"></div>` },
+            { type: 'social_buttons', label: 'Botón de redes sociales', wireframe: `<div style="display:flex;gap:6px;"><div class="wf-box" style="width:22px;height:22px;border-radius:50%;"></div><div class="wf-box" style="width:22px;height:22px;border-radius:50%;"></div><div class="wf-box" style="width:22px;height:22px;border-radius:50%;"></div><div class="wf-box" style="width:22px;height:22px;border-radius:50%;"></div></div>` },
+            { type: 'comm_buttons', label: 'Botón de apps de comunicaciones', wireframe: `<div style="display:flex;gap:6px;"><div class="wf-box" style="width:22px;height:22px;border-radius:50%;"></div><div class="wf-box" style="width:22px;height:22px;border-radius:50%;"></div><div class="wf-box" style="width:22px;height:22px;border-radius:50%;"></div></div>` },
+            { type: 'map', label: 'Mapa (Google Maps)', wireframe: `<div class="wf-box" style="width:100%;height:54px;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#64748b;">📍 MAPA</div>` },
+            { type: 'video', label: 'Vídeo (YouTube / MP4)', wireframe: `<div class="wf-box" style="width:100%;height:54px;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#64748b;">▶️ VÍDEO</div>` },
+            { type: 'audio', label: 'Audio (MP3 / Reproductor)', wireframe: `<div class="wf-box" style="width:85%;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#64748b;">🔊 AUDIO</div>` },
+            { type: 'mega_image_btn', label: 'Botón mega con imagen', wireframe: `<div class="wf-box" style="width:100%;height:54px;position:relative;"><span style="position:absolute;bottom:4px;right:6px;font-size:9px;text-decoration:underline;color:#475569;">Leer más...</span></div>` },
+            { type: 'contact_form', label: 'Formulario de contacto editable', wireframe: `<div class="wf-lines"><div class="wf-line" style="height:10px;"></div><div class="wf-line" style="height:18px;"></div><div class="wf-box" style="width:45px;height:12px;border-radius:999px;margin:0 auto;"></div></div>` }
+        ];
+
         const DEFAULT_DATA = {
-            siteTitle: "TÉCNICOS INET",
-            siteFooter: "",
+            siteTitle: "MI SITIO WEB",
+            siteFooter: "© 2026 Mi Sitio Web",
+            themeId: "default",
+            adminPwdHash: null,
+            headerConfig: {
+                enabled: false,
+                imageUrl: HEADER_PRESET_IMAGES[0],
+                bgFullScreen: false,
+                bgBlur: false
+            },
             pages: [
                 {
                     id: "pag_inicio",
@@ -703,11 +3055,16 @@
             ]
         };
 
-        let appData = structuredClone(DEFAULT_DATA);
+        let appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
         let activePageId = null;
         let adminSelectedPageId = null;
         let pendingUnlockPageId = null;
         const unlockedPageIds = new Set();
+
+        let isEditorMode = false;
+        let currentEditorTool = 'edit';
+        let pickerTargetBlockIndex = null;
+        let editingBlockIndex = null;
 
         function isPageProtected(page) {
             return Array.isArray(page?.pwdHash) && page.pwdHash.length > 0;
@@ -718,10 +3075,15 @@
             return unlockedPageIds.has(page.id);
         }
 
+        function getBlockType(ap) {
+            return ap.blockType || 'card';
+        }
+
         // Cargar configuración evitando caché del navegador
         async function reloadFromServer(isAdminAction = false) {
+            SESSION_CACHE_TOKEN = `${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
             try {
-                const cacheBuster = `?nocache=${Date.now()}_${Math.random().toString(36).substring(2)}`;
+                const cacheBuster = `?nocache=${SESSION_CACHE_TOKEN}`;
                 const response = await fetch(`config.json${cacheBuster}`, {
                     method: 'GET',
                     cache: 'no-store',
@@ -736,17 +3098,18 @@
                     const remoteData = await response.json();
                     if (remoteData && Array.isArray(remoteData.pages)) {
                         appData = remoteData;
-                        if (isAdminAction) {
+                        if (isAdminAction && document.getElementById('adminStatusBanner')) {
                             document.getElementById('adminStatusBanner').innerHTML = 
-                                `✅ <strong>config.json</strong> recargado correctamente desde pCloud (${new Date().toLocaleTimeString()}).`;
+                                `✅ <strong>config.json</strong> recargado correctamente desde el servidor (${new Date().toLocaleTimeString()}).`;
                         }
                     }
-                } else {
-                    console.warn("No se encontró config.json en el servidor, usando estructura base.");
                 }
             } catch (err) {
-                console.warn("Cargando datos locales por defecto:", err);
+                console.warn("Iniciando con estructura limpia por defecto:", err);
             }
+
+            applyColorTheme(appData.themeId || 'default', false);
+            applyHeaderVisuals();
 
             if (!appData.pages.some(p => p.id === activePageId)) {
                 activePageId = appData.pages[0]?.id || null;
@@ -761,28 +3124,44 @@
             }
         }
 
-        // Intentar abrir una página desde las pestañas públicas
         function handleTabClick(page) {
-            if (isPageUnlocked(page)) {
+            if (isPageUnlocked(page) || isEditorMode) {
                 activePageId = page.id;
+                adminSelectedPageId = page.id;
                 renderPublicView();
             } else {
                 openPagePwdModal(page);
             }
         }
 
-        // Renderizar la vista pública
+        // ================= RENDERIZADO DE LA VISTA PÚBLICA Y MODO VISUAL =================
         function renderPublicView() {
-            const titleText = appData.siteTitle !== undefined ? appData.siteTitle : "TÉCNICOS INET";
-            document.getElementById('siteMainTitle').textContent = titleText;
-            document.title = titleText || "CMS";
+            const titleText = appData.siteTitle !== undefined ? appData.siteTitle : "";
+            const titleEl = document.getElementById('siteMainTitle');
+            const logoWrapper = titleEl.parentElement;
+
+            if (titleText.trim() !== '') {
+                titleEl.textContent = titleText;
+                titleEl.style.display = 'inline';
+                document.title = titleText;
+                logoWrapper.style.display = 'inline-flex';
+            } else {
+                titleEl.textContent = '';
+                titleEl.style.display = 'none';
+                document.title = 'Portal Web';
+                logoWrapper.style.display = isEditorMode ? 'inline-flex' : 'none';
+            }
 
             const footerEl = document.getElementById('siteFooter');
+            const footerTextEl = document.getElementById('siteFooterText');
             if (appData.siteFooter && appData.siteFooter.trim() !== '') {
-                footerEl.textContent = appData.siteFooter;
-                footerEl.style.display = 'block';
+                footerTextEl.textContent = appData.siteFooter;
+                footerTextEl.style.display = 'block';
+                footerEl.style.display = 'flex';
             } else {
-                footerEl.style.display = 'none';
+                footerTextEl.textContent = '';
+                footerTextEl.style.display = 'none';
+                footerEl.style.display = isEditorMode ? 'flex' : 'none';
             }
 
             const tabsContainer = document.getElementById('pageTabs');
@@ -790,8 +3169,9 @@
 
             appData.pages.forEach(page => {
                 const btn = document.createElement('button');
+                btn.type = 'button';
                 btn.className = `tab-btn ${page.id === activePageId ? 'active' : ''}`;
-                const lockBadge = isPageProtected(page) ? (isPageUnlocked(page) ? '🔓 ' : '🔒 ') : '';
+                const lockBadge = isPageProtected(page) ? ((isPageUnlocked(page) || isEditorMode) ? '🔓 ' : '🔒 ') : '';
                 btn.textContent = lockBadge + page.name;
                 btn.onclick = () => handleTabClick(page);
                 tabsContainer.appendChild(btn);
@@ -801,24 +3181,27 @@
             const pageTitleEl = document.getElementById('currentPageTitle');
             const pageDescEl = document.getElementById('currentPageDesc');
             const contentArea = document.getElementById('pageContentArea');
+            const bottomAddBar = document.getElementById('bottomAddBlockBar');
 
             if (!currentPage) {
                 pageTitleEl.textContent = "SIN PÁGINAS";
                 pageDescEl.style.display = 'none';
                 contentArea.innerHTML = '';
+                bottomAddBar.style.display = 'none';
                 return;
             }
 
             pageTitleEl.textContent = currentPage.name;
 
-            if (!isPageUnlocked(currentPage)) {
+            if (!isPageUnlocked(currentPage) && !isEditorMode) {
                 pageDescEl.style.display = 'none';
+                bottomAddBar.style.display = 'none';
                 contentArea.innerHTML = `
                     <div class="locked-page-box">
                         <div class="lock-icon">🔒</div>
                         <h3>Contenido Protegido</h3>
                         <p>Esta página requiere una contraseña para visualizar su contenido.</p>
-                        <button class="action-btn" onclick="openPagePwdModalById('${currentPage.id}')">INTRODUCIR CONTRASEÑA</button>
+                        <button type="button" class="action-btn" onclick="openPagePwdModalById('${currentPage.id}')">INTRODUCIR CONTRASEÑA</button>
                     </div>
                 `;
                 return;
@@ -831,33 +3214,114 @@
                 pageDescEl.style.display = 'none';
             }
 
-            const gridEl = document.createElement('div');
-            gridEl.className = 'cards-grid';
+            bottomAddBar.style.display = isEditorMode ? 'block' : 'none';
 
-            currentPage.apartados.forEach(ap => {
+            const flowGrid = document.createElement('div');
+            flowGrid.className = 'blocks-flow';
+
+            currentPage.apartados.forEach((ap, index) => {
+                const type = getBlockType(ap);
+                const wrapper = document.createElement('div');
+                wrapper.className = `block-wrapper ${type === 'card' ? 'is-card' : ''}`;
+
+                wrapper.appendChild(buildBlockElement(ap));
+
+                if (isEditorMode) {
+                    if (currentEditorTool === 'edit') {
+                        const changeBtn = document.createElement('button');
+                        changeBtn.type = 'button';
+                        changeBtn.className = 'block-overlay-change-type';
+                        changeBtn.title = 'Cambiar tipo o disposición de este bloque';
+                        changeBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>`;
+                        changeBtn.onclick = (e) => { e.stopPropagation(); openBlockTypePicker(index); };
+                        wrapper.appendChild(changeBtn);
+
+                        const editBtn = document.createElement('button');
+                        editBtn.type = 'button';
+                        editBtn.className = 'block-overlay-edit-btn';
+                        editBtn.title = 'Editar contenido de este bloque';
+                        editBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`;
+                        editBtn.onclick = (e) => { e.stopPropagation(); openSingleBlockEditor(index); };
+                        wrapper.appendChild(editBtn);
+                    } else if (currentEditorTool === 'move') {
+                        const upBtn = document.createElement('button');
+                        upBtn.type = 'button';
+                        upBtn.className = 'move-strip-up';
+                        upBtn.innerHTML = type === 'card' ? '◀' : '▲';
+                        upBtn.title = 'Mover hacia arriba / atrás';
+                        upBtn.disabled = index === 0;
+                        upBtn.onclick = (e) => { e.stopPropagation(); moveApartado(index, -1); };
+                        wrapper.appendChild(upBtn);
+
+                        const downBtn = document.createElement('button');
+                        downBtn.type = 'button';
+                        downBtn.className = 'move-strip-down';
+                        downBtn.innerHTML = type === 'card' ? '▶' : '▼';
+                        downBtn.title = 'Mover hacia abajo / adelante';
+                        downBtn.disabled = index === currentPage.apartados.length - 1;
+                        downBtn.onclick = (e) => { e.stopPropagation(); moveApartado(index, 1); };
+                        wrapper.appendChild(downBtn);
+                    } else if (currentEditorTool === 'delete') {
+                        const delBtn = document.createElement('button');
+                        delBtn.type = 'button';
+                        delBtn.className = 'delete-strip-right';
+                        delBtn.title = 'Eliminar este bloque';
+                        delBtn.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>`;
+                        delBtn.onclick = (e) => { e.stopPropagation(); deleteApartado(index); };
+                        wrapper.appendChild(delBtn);
+                    }
+                }
+
+                flowGrid.appendChild(wrapper);
+            });
+
+            contentArea.innerHTML = '';
+            contentArea.appendChild(flowGrid);
+
+            renderPdfThumbnailsInPage();
+        }
+
+        function promptEditSiteTitle() {
+            const nuevo = prompt("Escribe el título principal de la web (o déjalo vacío para ocultarlo):", appData.siteTitle || "");
+            if (nuevo !== null) {
+                appData.siteTitle = nuevo;
+                renderPublicView();
+            }
+        }
+
+        function buildBlockElement(ap) {
+            const type = getBlockType(ap);
+            const placeholderImg = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250"><rect fill="%23e2e8f0" width="400" height="250"/><path fill="%2394a3b8" d="M150 165l35-45 25 30 35-45 45 60H150zm20-75a15 15 0 1 1 0 30 15 15 0 0 1 0-30z"/></svg>`;
+            const imgSrc = ap.customImage ? resolveRootFileUrl(ap.customImage) : placeholderImg;
+
+            if (type === 'card') {
                 const card = document.createElement('div');
                 card.className = 'card';
 
-                // Icono o imagen personalizada
                 const iconDiv = document.createElement('div');
                 iconDiv.className = 'card-icon';
                 if (ap.iconType === 'custom' && ap.customImage) {
-                    const img = document.createElement('img');
-                    img.src = ap.customImage;
-                    img.alt = ap.title;
-                    iconDiv.appendChild(img);
+                    const resolvedCustom = resolveRootFileUrl(ap.customImage);
+                    if (isPdfResource(ap.customImage, resolvedCustom)) {
+                        iconDiv.innerHTML = `<span class="pdf-preview-badge" style="cursor:pointer;" onclick="openPdfInBrowser('${escapeHtml(ap.customImage)}')">PDF</span>`;
+                    } else {
+                        const img = document.createElement('img');
+                        img.src = resolvedCustom;
+                        img.alt = ap.title || '';
+                        img.className = 'zoomable-media';
+                        img.onclick = () => openMediaViewer(ap.customImage, ap.title || '');
+                        iconDiv.appendChild(img);
+                    }
                 } else {
                     iconDiv.innerHTML = PRESET_ICONS[ap.iconType] || PRESET_ICONS.document;
                 }
                 card.appendChild(iconDiv);
 
-                // Título del apartado
                 const titleDiv = document.createElement('div');
                 titleDiv.className = 'card-title';
-                titleDiv.textContent = ap.title;
+                titleDiv.textContent = ap.title || '';
                 card.appendChild(titleDiv);
 
-                // Cuadro de texto multilínea explicativo
                 if (ap.explanation && ap.explanation.trim() !== '') {
                     const expDiv = document.createElement('div');
                     expDiv.className = 'card-explanation';
@@ -865,7 +3329,6 @@
                     card.appendChild(expDiv);
                 }
 
-                // Botones de enlace
                 const linksDiv = document.createElement('div');
                 linksDiv.className = 'card-links';
                 (ap.links || []).forEach(lnk => {
@@ -873,21 +3336,697 @@
                     const a = document.createElement('a');
                     a.className = 'action-btn';
                     a.textContent = lnk.label || 'ABRIR ENLACE';
-                    a.href = lnk.url || '#';
+                    a.href = resolveRootFileUrl(lnk.url) || '#';
                     a.target = '_blank';
                     a.rel = 'noopener noreferrer';
                     linksDiv.appendChild(a);
                 });
                 card.appendChild(linksDiv);
+                return card;
+            }
 
-                gridEl.appendChild(card);
-            });
+            const box = document.createElement('div');
+            box.className = 'content-block';
 
-            contentArea.innerHTML = '';
-            contentArea.appendChild(gridEl);
+            if (type === 'text_title') {
+                box.innerHTML = `
+                    <h3 class="block-heading">${escapeHtml(ap.title || 'Título del bloque')}</h3>
+                    <p class="block-body-text">${escapeHtml(ap.explanation || 'Escribe aquí el contenido de este bloque...')}</p>
+                `;
+                return box;
+            }
+
+            if (type === 'title_only') {
+                box.innerHTML = `<h3 class="block-heading" style="margin:0;">${escapeHtml(ap.title || 'Solo un título')}</h3>`;
+                return box;
+            }
+
+            if (type === 'text_only') {
+                box.innerHTML = `<p class="block-body-text">${escapeHtml(ap.explanation || 'Escribe aquí tu texto...')}</p>`;
+                return box;
+            }
+
+            if (['img_small_left', 'img_small_right', 'img_large_left', 'img_large_right'].includes(type)) {
+                const isSmall = type.includes('small');
+                const isRight = type.includes('right');
+                box.innerHTML = `
+                    <div class="split-block ${isSmall ? 'img-small' : 'img-large'} ${isRight ? 'reverse' : ''}">
+                        <div class="split-media">
+                            ${renderInteractiveMediaBox(ap.customImage || placeholderImg, ap.title || '')}
+                        </div>
+                        <div class="split-text">
+                            ${ap.title ? `<h3 class="block-heading">${escapeHtml(ap.title)}</h3>` : ''}
+                            <p class="block-body-text">${escapeHtml(ap.explanation || 'Descripción o texto del bloque...')}</p>
+                        </div>
+                    </div>
+                `;
+                return box;
+            }
+
+            if (type === 'gallery') {
+                const imgs = (ap.galleryImages && ap.galleryImages.length > 0)
+                    ? ap.galleryImages
+                    : [placeholderImg, placeholderImg, placeholderImg];
+                box.innerHTML = `
+                    ${ap.title ? `<h3 class="block-heading">${escapeHtml(ap.title)}</h3>` : ''}
+                    <div class="gallery-grid">
+                        ${imgs.map((src, idx) => `
+                            <div class="gallery-item-wrap">
+                                ${renderInteractiveMediaBox(src || placeholderImg, `${ap.title || 'Archivo'} (${idx + 1})`)}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                return box;
+            }
+
+            if (type === 'full_image') {
+                box.innerHTML = `
+                    ${ap.title ? `<h3 class="block-heading">${escapeHtml(ap.title)}</h3>` : ''}
+                    <div class="full-image-box">
+                        ${renderInteractiveMediaBox(ap.customImage || placeholderImg, ap.title || 'Archivo')}
+                    </div>
+                `;
+                return box;
+            }
+
+            if (type === 'cta_button') {
+                const firstLink = (ap.links && ap.links[0]) || { label: ap.title || 'Haz clic aquí...', url: '#' };
+                box.classList.add('cta-block');
+                box.innerHTML = `
+                    <a class="cta-pill-button" href="${escapeHtml(resolveRootFileUrl(firstLink.url) || '#')}" target="_blank" rel="noopener noreferrer">
+                        ${escapeHtml(firstLink.label || ap.title || 'Haz clic aquí...')}
+                    </a>
+                `;
+                return box;
+            }
+
+            if (type === 'social_buttons' || type === 'comm_buttons') {
+                const defaultList = type === 'social_buttons'
+                    ? [
+                        { network: 'facebook', url: 'https://facebook.com' },
+                        { network: 'linkedin', url: 'https://linkedin.com' },
+                        { network: 'tiktok', url: 'https://tiktok.com' },
+                        { network: 'x', url: 'https://x.com' },
+                        { network: 'instagram', url: 'https://instagram.com' }
+                      ]
+                    : [
+                        { network: 'whatsapp', url: 'https://wa.me/' },
+                        { network: 'messenger', url: 'https://m.me/' },
+                        { network: 'telegram', url: 'https://t.me/' },
+                        { network: 'email', url: 'mailto:' }
+                      ];
+                const items = (ap.socialItems && ap.socialItems.length > 0) ? ap.socialItems : defaultList;
+                box.style.textAlign = 'center';
+                box.innerHTML = `
+                    ${ap.title ? `<h3 class="block-heading">${escapeHtml(ap.title)}</h3>` : ''}
+                    <div class="social-icons-row">
+                        ${items.map(item => {
+                            const net = SOCIAL_NETWORKS[item.network] || SOCIAL_NETWORKS.email;
+                            return `<a class="social-circle-link" style="background:${net.color};" href="${escapeHtml(item.url || '#')}" target="_blank" rel="noopener noreferrer" title="${net.name}">${net.svg}</a>`;
+                        }).join('')}
+                    </div>
+                `;
+                return box;
+            }
+
+            if (type === 'map') {
+                const mapSrc = parseMapUrl(ap.mediaUrl || 'L\'Hospitalet de Llobregat, Barcelona');
+                box.innerHTML = `
+                    ${ap.title ? `<h3 class="block-heading">${escapeHtml(ap.title)}</h3>` : ''}
+                    <div class="embed-responsive">
+                        <iframe src="${escapeHtml(mapSrc)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                `;
+                return box;
+            }
+
+            if (type === 'video') {
+                const vidInfo = parseVideoUrl(ap.mediaUrl || '');
+                let mediaHtml = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#64748b;font-weight:700;">▶️ Configura una URL de YouTube, Vimeo o archivo .mp4 en raíz</div>`;
+                if (vidInfo.kind === 'iframe') {
+                    mediaHtml = `<iframe src="${escapeHtml(vidInfo.src)}" allowfullscreen></iframe>`;
+                } else if (vidInfo.kind === 'mp4') {
+                    mediaHtml = `<video src="${escapeHtml(vidInfo.src)}" controls></video>`;
+                }
+                box.innerHTML = `
+                    ${ap.title ? `<h3 class="block-heading">${escapeHtml(ap.title)}</h3>` : ''}
+                    <div class="embed-responsive">${mediaHtml}</div>
+                `;
+                return box;
+            }
+
+            if (type === 'audio') {
+                box.innerHTML = `
+                    <div class="audio-player-box">
+                        ${ap.title ? `<h3 class="block-heading" style="margin:0;">${escapeHtml(ap.title)}</h3>` : ''}
+                        <audio controls src="${escapeHtml(resolveRootFileUrl(ap.mediaUrl || ''))}">Tu navegador no soporta audio HTML5.</audio>
+                    </div>
+                `;
+                return box;
+            }
+
+            if (type === 'mega_image_btn') {
+                const linkUrl = resolveRootFileUrl((ap.links && ap.links[0]?.url) || '#');
+                const linkText = (ap.links && ap.links[0]?.label) || 'Leer más...';
+                box.style.padding = '12px';
+                box.innerHTML = `
+                    <a class="mega-image-btn" href="${escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer">
+                        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(ap.title || '')}">
+                        <div class="mega-image-caption">
+                            ${ap.title ? `<h4>${escapeHtml(ap.title)}</h4>` : ''}
+                            ${ap.explanation ? `<p style="font-size:13.5px;opacity:0.9;margin-bottom:6px;">${escapeHtml(ap.explanation)}</p>` : ''}
+                            <span class="mega-image-readmore">${escapeHtml(linkText)}</span>
+                        </div>
+                    </a>
+                `;
+                return box;
+            }
+
+            if (type === 'contact_form') {
+                const formId = `cform_${ap.id}`;
+                box.innerHTML = `
+                    <div class="contact-form-box">
+                        <h3 class="block-heading">${escapeHtml(ap.title || 'Contáctanos por email')}</h3>
+                        ${ap.explanation ? `<p class="block-body-text" style="margin-bottom:16px;">${escapeHtml(ap.explanation)}</p>` : ''}
+                        <form id="${formId}" onsubmit="submitContactBlock(event, '${ap.id}')">
+                            <div class="contact-field">
+                                <label>Tu correo electrónico:</label>
+                                <input type="email" name="senderEmail" required placeholder="tu@correo.com">
+                            </div>
+                            <div class="contact-field">
+                                <label>El asunto de tu mensaje:</label>
+                                <input type="text" name="subject" required placeholder="Asunto de la consulta">
+                            </div>
+                            <div class="contact-field">
+                                <label>Tu mensaje:</label>
+                                <textarea name="message" required placeholder="Escribe aquí tu mensaje..."></textarea>
+                            </div>
+                            <div class="contact-submit-wrap">
+                                <button type="submit" class="contact-submit-btn">${escapeHtml(ap.submitLabel || 'Enviar')}</button>
+                            </div>
+                            <p id="status_${ap.id}" style="text-align:center;margin-top:12px;font-size:13.5px;font-weight:600;color:#2f855a;display:none;"></p>
+                        </form>
+                    </div>
+                `;
+                return box;
+            }
+
+            return box;
         }
 
-        // ================= MODALES DE CONTRASEÑA (ADMIN Y PÁGINAS) =================
+        function parseMapUrl(raw) {
+            if (!raw) return 'https://maps.google.com/maps?q=Barcelona&output=embed';
+            if (raw.includes('<iframe')) {
+                const m = raw.match(/src=["']([^"']+)["']/);
+                if (m) return m[1];
+            }
+            if (raw.includes('output=embed') || raw.includes('/maps/embed')) return raw;
+            return `https://maps.google.com/maps?q=${encodeURIComponent(raw)}&output=embed`;
+        }
+
+        function parseVideoUrl(raw) {
+            if (!raw) return { kind: 'none' };
+            const ytMatch = raw.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            if (ytMatch) return { kind: 'iframe', src: `https://www.youtube.com/embed/${ytMatch[1]}` };
+            const vimeoMatch = raw.match(/vimeo\.com\/(\d+)/);
+            if (vimeoMatch) return { kind: 'iframe', src: `https://player.vimeo.com/video/${vimeoMatch[1]}` };
+            return { kind: 'mp4', src: resolveRootFileUrl(raw) };
+        }
+
+        async function submitContactBlock(event, blockId) {
+            event.preventDefault();
+            const page = appData.pages.find(p => p.id === activePageId);
+            const ap = page?.apartados.find(a => a.id === blockId);
+            if (!ap) return;
+
+            const form = event.target;
+            const sender = form.senderEmail.value.trim();
+            const subject = form.subject.value.trim();
+            const message = form.message.value.trim();
+            const statusEl = document.getElementById(`status_${blockId}`);
+
+            if (ap.webhookUrl && ap.webhookUrl.trim() !== '') {
+                try {
+                    await fetch(ap.webhookUrl.trim(), {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email: sender, subject, message, to: ap.contactEmail || '' })
+                    });
+                    statusEl.textContent = '✅ Mensaje enviado correctamente.';
+                    statusEl.style.display = 'block';
+                    form.reset();
+                } catch (err) {
+                    statusEl.textContent = '❌ Error al enviar el mensaje.';
+                    statusEl.style.display = 'block';
+                }
+                return;
+            }
+
+            const dest = ap.contactEmail || '';
+            const bodyFull = `De: ${sender}\n\n${message}`;
+            window.location.href = `mailto:${encodeURIComponent(dest)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyFull)}`;
+            statusEl.textContent = '✉️ Abriendo tu aplicación de correo para enviar el mensaje...';
+            statusEl.style.display = 'block';
+        }
+
+        // ================= MODOS DE LA BARRA VISUAL FLOTANTE =================
+        function enterVisualEditor() {
+            isEditorMode = true;
+            document.body.classList.add('editor-active');
+            document.getElementById('visualEditorBar').classList.add('active');
+            document.getElementById('adminGearBtn').title = 'Gestión de Páginas y Ajustes';
+            setEditorMode('edit');
+            renderPublicView();
+        }
+
+        function exitVisualEditor() {
+            isEditorMode = false;
+            document.body.classList.remove('editor-active');
+            document.getElementById('visualEditorBar').classList.remove('active');
+            document.getElementById('adminGearBtn').title = 'Administración';
+            renderPublicView();
+        }
+
+        function setEditorMode(tool) {
+            currentEditorTool = tool;
+            document.getElementById('modeBtnEdit').classList.toggle('active', tool === 'edit');
+            document.getElementById('modeBtnMove').classList.toggle('active', tool === 'move');
+            document.getElementById('modeBtnDelete').classList.toggle('active', tool === 'delete');
+            renderPublicView();
+        }
+
+        function handleGearButtonClick() {
+            if (isEditorMode) {
+                openAdminPanel();
+            } else {
+                openAdminLoginModal();
+            }
+        }
+
+        // ================= SELECTOR VISUAL DE PLANTILLA DE BLOQUE =================
+        function openBlockTypePicker(targetIndex) {
+            pickerTargetBlockIndex = targetIndex;
+            const page = appData.pages.find(p => p.id === activePageId);
+            const currentType = (targetIndex !== null && page?.apartados[targetIndex])
+                ? getBlockType(page.apartados[targetIndex])
+                : null;
+
+            document.getElementById('pickerModalTitle').textContent =
+                targetIndex === null ? '➕ Elige qué bloque quieres añadir' : '🔄 Cambiar diseño / tipo de este bloque';
+
+            const grid = document.getElementById('blockTemplatesGrid');
+            grid.innerHTML = '';
+
+            BLOCK_TEMPLATES.forEach(tpl => {
+                const card = document.createElement('div');
+                card.className = `template-option-card ${tpl.type === currentType ? 'selected' : ''}`;
+                card.innerHTML = `
+                    <div class="template-option-title">${tpl.label}</div>
+                    <div class="template-preview-wireframe">${tpl.wireframe}</div>
+                `;
+                card.onclick = () => applyBlockTemplateSelection(tpl.type);
+                grid.appendChild(card);
+            });
+
+            document.getElementById('blockTypePickerModal').classList.add('open');
+        }
+
+        function closeBlockTypePicker() {
+            document.getElementById('blockTypePickerModal').classList.remove('open');
+        }
+
+        function applyBlockTemplateSelection(chosenType) {
+            const page = appData.pages.find(p => p.id === activePageId);
+            if (!page) return;
+
+            if (pickerTargetBlockIndex === null) {
+                const newBlock = {
+                    id: "ap_" + Date.now(),
+                    blockType: chosenType,
+                    title: chosenType === 'contact_form' ? 'Contáctanos por email' : 'NUEVO BLOQUE',
+                    iconType: 'document',
+                    customImage: '',
+                    explanation: '',
+                    links: chosenType === 'card' || chosenType === 'cta_button' || chosenType === 'mega_image_btn'
+                        ? [{ label: 'ABRIR ENLACE', url: '' }]
+                        : [],
+                    galleryImages: [],
+                    socialItems: [],
+                    mediaUrl: '',
+                    contactEmail: '',
+                    webhookUrl: '',
+                    submitLabel: 'Enviar'
+                };
+                page.apartados.push(newBlock);
+                closeBlockTypePicker();
+                renderPublicView();
+                openSingleBlockEditor(page.apartados.length - 1);
+            } else {
+                const existing = page.apartados[pickerTargetBlockIndex];
+                existing.blockType = chosenType;
+                closeBlockTypePicker();
+                renderPublicView();
+            }
+        }
+
+        // ================= EDITOR INDIVIDUAL DEL BLOQUE SELECCIONADO =================
+        function openSingleBlockEditor(apIndex) {
+            editingBlockIndex = apIndex;
+            renderSingleBlockEditor();
+            document.getElementById('singleBlockEditorModal').classList.add('open');
+        }
+
+        function closeSingleBlockEditor() {
+            editingBlockIndex = null;
+            document.getElementById('singleBlockEditorModal').classList.remove('open');
+            renderPublicView();
+        }
+
+        function renderSingleBlockEditor() {
+            const page = appData.pages.find(p => p.id === activePageId);
+            if (!page || editingBlockIndex === null) return;
+            const ap = page.apartados[editingBlockIndex];
+            if (!ap) return;
+
+            const type = getBlockType(ap);
+            const tplObj = BLOCK_TEMPLATES.find(t => t.type === type);
+            document.getElementById('singleBlockEditorTitle').textContent = `✏️ Editando: ${tplObj ? tplObj.label : 'Bloque'}`;
+
+            const body = document.getElementById('singleBlockEditorBody');
+            let html = `
+                <div class="admin-card">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Tipo de Bloque</label>
+                            <button type="button" class="btn-ui btn-secondary" onclick="closeSingleBlockEditor(); openBlockTypePicker(${editingBlockIndex});">
+                                🔄 Cambiar diseño (${tplObj ? tplObj.label : type})
+                            </button>
+                        </div>
+                    </div>
+            `;
+
+            if (type !== 'text_only') {
+                html += `
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>${type === 'cta_button' ? 'Texto del Botón' : 'Título'}</label>
+                            <input type="text" value="${escapeHtml(ap.title || '')}" oninput="updateSingleField('title', this.value)">
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (type === 'card') {
+                html += `
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Icono / Archivo</label>
+                            <select onchange="updateSingleField('iconType', this.value); renderSingleBlockEditor();">
+                                <option value="mail" ${ap.iconType==='mail'?'selected':''}>Icono Correo (@)</option>
+                                <option value="building" ${ap.iconType==='building'?'selected':''}>Icono Edificio</option>
+                                <option value="user" ${ap.iconType==='user'?'selected':''}>Icono Usuario</option>
+                                <option value="database" ${ap.iconType==='database'?'selected':''}>Icono Servidor / Base de Datos</option>
+                                <option value="tools" ${ap.iconType==='tools'?'selected':''}>Icono Herramientas</option>
+                                <option value="document" ${ap.iconType==='document'?'selected':''}>Icono Documento</option>
+                                <option value="download" ${ap.iconType==='download'?'selected':''}>Icono Descarga</option>
+                                <option value="custom" ${ap.iconType==='custom'?'selected':''}>Imagen o PDF en raíz</option>
+                            </select>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const needsSingleImage = (type === 'card' && ap.iconType === 'custom') ||
+                ['img_small_left', 'img_small_right', 'img_large_left', 'img_large_right', 'full_image', 'mega_image_btn'].includes(type);
+
+            if (needsSingleImage) {
+                html += `
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Imagen o PDF en la raíz (escribe su nombre o selecciónalo)</label>
+                            <div style="display:flex; gap:8px;">
+                                <input type="text" placeholder="Ej: programa.png o reunion.pdf" value="${escapeHtml(ap.customImage || '')}" oninput="updateSingleField('customImage', this.value)">
+                                <label class="btn-ui btn-secondary" style="white-space:nowrap;" title="Selecciona una imagen o un PDF para previsualizarlo y guardar su nombre">
+                                    📁 Elegir archivo
+                                    <input type="file" accept=".jpg,.jpeg,.png,.gif,.webp,.svg,.pdf,image/*,application/pdf" style="display:none;" onchange="handleSingleImageUpload(event)">
+                                </label>
+                            </div>
+                            <div class="root-file-hint">
+                                📂 <strong>Imagen o PDF en raíz:</strong> Si eliges un <code>.pdf</code>, se previsualizará su primera página al instante y al pulsar se abrirá en el navegador. Recuerda subir <strong>${escapeHtml(ap.customImage || 'el archivo')}</strong> junto a <code>index.html</code>.
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (type === 'gallery') {
+                const imgs = ap.galleryImages || [];
+                html += `
+                    <div class="form-group" style="margin-bottom:12px;">
+                        <label>Imágenes o PDFs de la Galería (nombre del archivo en raíz)</label>
+                        ${imgs.map((url, idx) => `
+                            <div class="link-row">
+                                <input type="text" value="${escapeHtml(url)}" placeholder="Ej: foto${idx+1}.jpg o doc.pdf" oninput="updateGalleryItem(${idx}, this.value)">
+                                <label class="btn-ui btn-secondary" style="padding:5px 9px;font-size:12px;">
+                                    📁 Elegir
+                                    <input type="file" accept=".jpg,.jpeg,.png,.gif,.webp,.svg,.pdf,image/*,application/pdf" style="display:none;" onchange="uploadGalleryItem(event, ${idx})">
+                                </label>
+                                <button type="button" class="btn-ui btn-danger" style="padding:5px 9px;" onclick="removeGalleryItem(${idx})">✕</button>
+                            </div>
+                        `).join('')}
+                        <button type="button" class="btn-ui btn-primary" style="margin-top:8px;width:fit-content;" onclick="addGalleryItem()">+ Añadir Elemento a Galería</button>
+                        <div class="root-file-hint">📂 Puedes mezclar imágenes y documentos <code>.pdf</code>. Recuerda subirlos a la raíz de tu web.</div>
+                    </div>
+                `;
+            }
+
+            if (['card', 'text_title', 'text_only', 'img_small_left', 'img_small_right', 'img_large_left', 'img_large_right', 'mega_image_btn', 'contact_form'].includes(type)) {
+                html += `
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Texto / Explicación (Multilínea)</label>
+                            <textarea oninput="updateSingleField('explanation', this.value)">${escapeHtml(ap.explanation || '')}</textarea>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (['map', 'video', 'audio'].includes(type)) {
+                const labelMap = {
+                    map: 'Dirección o enlace/iframe de Google Maps',
+                    video: 'Nombre en raíz (ej: video.mp4) o URL de YouTube/Vimeo',
+                    audio: 'Nombre en raíz (ej: audio.mp3) o URL de audio'
+                };
+                html += `
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>${labelMap[type]}</label>
+                            <div style="display:flex; gap:8px;">
+                                <input type="text" value="${escapeHtml(ap.mediaUrl || '')}" placeholder="Ej: archivo.mp3 / video.mp4 / https://..." oninput="updateSingleField('mediaUrl', this.value)">
+                                ${type !== 'map' ? `
+                                <label class="btn-ui btn-secondary" style="white-space:nowrap;">
+                                    📁 Elegir
+                                    <input type="file" accept="${type === 'video' ? '.mp4,.webm,.mov,video/*' : '.mp3,.wav,.ogg,.m4a,audio/*'}" style="display:none;" onchange="handleMediaFileName(event)">
+                                </label>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (type === 'social_buttons' || type === 'comm_buttons') {
+                const items = ap.socialItems || [];
+                html += `
+                    <div class="form-group" style="margin-bottom:12px;">
+                        <label>Iconos y enlaces activos</label>
+                        ${items.map((item, idx) => `
+                            <div class="link-row">
+                                <select onchange="updateSocialItem(${idx}, 'network', this.value)">
+                                    ${Object.entries(SOCIAL_NETWORKS).map(([k, v]) => `<option value="${k}" ${item.network===k?'selected':''}>${v.name}</option>`).join('')}
+                                </select>
+                                <input type="text" value="${escapeHtml(item.url || '')}" placeholder="https://... o mailto:..." oninput="updateSocialItem(${idx}, 'url', this.value)">
+                                <button type="button" class="btn-ui btn-danger" style="padding:5px 9px;" onclick="removeSocialItem(${idx})">✕</button>
+                            </div>
+                        `).join('')}
+                        <button type="button" class="btn-ui btn-primary" style="margin-top:8px;width:fit-content;" onclick="addSocialItem('${type}')">+ Añadir Icono</button>
+                    </div>
+                `;
+            }
+
+            if (type === 'contact_form') {
+                html += `
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Tu correo electrónico de destino (para recibir los mensajes)</label>
+                            <input type="email" value="${escapeHtml(ap.contactEmail || '')}" placeholder="tucorreo@dominio.com" oninput="updateSingleField('contactEmail', this.value)">
+                        </div>
+                        <div class="form-group">
+                            <label>Texto del botón Enviar</label>
+                            <input type="text" value="${escapeHtml(ap.submitLabel || 'Enviar')}" oninput="updateSingleField('submitLabel', this.value)">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>URL Webhook / Google Apps Script / Formspree (Opcional - si lo dejas vacío usará mailto:)</label>
+                            <input type="text" value="${escapeHtml(ap.webhookUrl || '')}" placeholder="https://script.google.com/macros/s/..." oninput="updateSingleField('webhookUrl', this.value)">
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (['card', 'cta_button', 'mega_image_btn'].includes(type)) {
+                const links = ap.links || [];
+                html += `
+                    <div class="form-group">
+                        <label>${type === 'card' ? 'Botones / Enlaces de la Tarjeta (soporta archivos en raíz como documento.pdf)' : 'Enlace o archivo en raíz de destino'}</label>
+                        ${links.map((lnk, lIdx) => `
+                            <div class="link-row">
+                                <input type="text" placeholder="Texto del botón" value="${escapeHtml(lnk.label || '')}" oninput="updateSingleLink(${lIdx}, 'label', this.value)">
+                                <input type="text" placeholder="Ej: documento.pdf o https://..." value="${escapeHtml(lnk.url || '')}" oninput="updateSingleLink(${lIdx}, 'url', this.value)">
+                                <label class="btn-ui btn-secondary" style="padding:5px 9px;font-size:12px;" title="Seleccionar archivo para copiar su nombre">
+                                    📁
+                                    <input type="file" style="display:none;" onchange="handleLinkFileName(event, ${lIdx})">
+                                </label>
+                                ${type === 'card' ? `<button type="button" class="btn-ui btn-danger" style="padding:5px 9px;" onclick="deleteSingleLink(${lIdx})">✕</button>` : ''}
+                            </div>
+                        `).join('')}
+                        ${type === 'card' ? `<button type="button" class="btn-ui btn-primary" style="margin-top:8px;width:fit-content;" onclick="addSingleLink()">+ Añadir Botón de Enlace</button>` : ''}
+                    </div>
+                `;
+            }
+
+            html += `</div>`;
+            body.innerHTML = html;
+        }
+
+        function updateSingleField(field, value) {
+            const page = appData.pages.find(p => p.id === activePageId);
+            if (!page || editingBlockIndex === null) return;
+            page.apartados[editingBlockIndex][field] = value;
+            renderPublicView();
+        }
+
+        function handleSingleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            registerLocalFilePreview(file);
+            updateSingleField('customImage', file.name);
+            renderSingleBlockEditor();
+        }
+
+        function handleMediaFileName(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            registerLocalFilePreview(file);
+            updateSingleField('mediaUrl', file.name);
+            renderSingleBlockEditor();
+        }
+
+        function handleLinkFileName(event, lIdx) {
+            const file = event.target.files[0];
+            if (!file) return;
+            registerLocalFilePreview(file);
+            updateSingleLink(lIdx, 'url', file.name);
+            renderSingleBlockEditor();
+        }
+
+        function addSingleLink() {
+            const page = appData.pages.find(p => p.id === activePageId);
+            const ap = page.apartados[editingBlockIndex];
+            if (!ap.links) ap.links = [];
+            ap.links.push({ label: 'ABRIR ARCHIVO', url: '' });
+            renderSingleBlockEditor();
+            renderPublicView();
+        }
+
+        function updateSingleLink(lIdx, field, val) {
+            const page = appData.pages.find(p => p.id === activePageId);
+            const ap = page.apartados[editingBlockIndex];
+            if (!ap.links) ap.links = [{ label: '', url: '' }];
+            ap.links[lIdx][field] = val;
+            renderPublicView();
+        }
+
+        function deleteSingleLink(lIdx) {
+            const page = appData.pages.find(p => p.id === activePageId);
+            page.apartados[editingBlockIndex].links.splice(lIdx, 1);
+            renderSingleBlockEditor();
+            renderPublicView();
+        }
+
+        function addGalleryItem() {
+            const page = appData.pages.find(p => p.id === activePageId);
+            const ap = page.apartados[editingBlockIndex];
+            if (!ap.galleryImages) ap.galleryImages = [];
+            ap.galleryImages.push('');
+            renderSingleBlockEditor();
+        }
+
+        function updateGalleryItem(idx, val) {
+            const page = appData.pages.find(p => p.id === activePageId);
+            page.apartados[editingBlockIndex].galleryImages[idx] = val;
+            renderPublicView();
+        }
+
+        function uploadGalleryItem(event, idx) {
+            const file = event.target.files[0];
+            if (!file) return;
+            registerLocalFilePreview(file);
+            updateGalleryItem(idx, file.name);
+            renderSingleBlockEditor();
+        }
+
+        function removeGalleryItem(idx) {
+            const page = appData.pages.find(p => p.id === activePageId);
+            page.apartados[editingBlockIndex].galleryImages.splice(idx, 1);
+            renderSingleBlockEditor();
+            renderPublicView();
+        }
+
+        function addSocialItem(blockType) {
+            const page = appData.pages.find(p => p.id === activePageId);
+            const ap = page.apartados[editingBlockIndex];
+            if (!ap.socialItems) ap.socialItems = [];
+            ap.socialItems.push({ network: blockType === 'comm_buttons' ? 'whatsapp' : 'facebook', url: 'https://' });
+            renderSingleBlockEditor();
+            renderPublicView();
+        }
+
+        function updateSocialItem(idx, field, val) {
+            const page = appData.pages.find(p => p.id === activePageId);
+            page.apartados[editingBlockIndex].socialItems[idx][field] = val;
+            renderPublicView();
+        }
+
+        function removeSocialItem(idx) {
+            const page = appData.pages.find(p => p.id === activePageId);
+            page.apartados[editingBlockIndex].socialItems.splice(idx, 1);
+            renderSingleBlockEditor();
+            renderPublicView();
+        }
+
+        function deleteApartado(index) {
+            const page = appData.pages.find(p => p.id === activePageId);
+            if (!page) return;
+            if (!confirm("¿Eliminar este bloque de la página?")) return;
+            page.apartados.splice(index, 1);
+            renderPublicView();
+        }
+
+        function moveApartado(index, direction) {
+            const page = appData.pages.find(p => p.id === activePageId);
+            if (!page) return;
+            const target = index + direction;
+            if (target < 0 || target >= page.apartados.length) return;
+            const temp = page.apartados[index];
+            page.apartados[index] = page.apartados[target];
+            page.apartados[target] = temp;
+            renderPublicView();
+        }
+
+        // ================= MODOS DE CONTRASEÑA (ADMIN Y PÁGINAS) =================
         function openAdminLoginModal() {
             document.getElementById('adminPwdInput').value = '';
             document.getElementById('loginError').style.display = 'none';
@@ -899,11 +4038,12 @@
             document.getElementById('loginModal').classList.remove('open');
         }
 
-        function verifyAdminPassword() {
+        async function verifyAdminPassword() {
             const input = document.getElementById('adminPwdInput').value;
             if (_0xcheckAdmin(input)) {
                 closeLoginModal();
-                openAdminPanel();
+                await reloadFromServer(true);
+                enterVisualEditor();
             } else {
                 document.getElementById('loginError').style.display = 'block';
             }
@@ -945,9 +4085,10 @@
             }
         }
 
-        async function openAdminPanel() {
+        // ================= PANEL DE GESTIÓN DE PÁGINAS Y AJUSTES =================
+        function openAdminPanel() {
+            adminSelectedPageId = activePageId;
             document.getElementById('adminModal').classList.add('open');
-            await reloadFromServer(true);
             renderAdminEditor();
         }
 
@@ -956,10 +4097,44 @@
             renderPublicView();
         }
 
-        // ================= LÓGICA DEL EDITOR CMS =================
+        function startFreshProject() {
+            if (!confirm("¿Quieres vaciar todas las páginas y bloques actuales para empezar una web nueva desde cero?")) return;
+            const currentAdminHash = appData.adminPwdHash || null;
+            appData = {
+                siteTitle: "MI NUEVA WEB",
+                siteFooter: "© 2026 Mi Nueva Web",
+                themeId: "default",
+                adminPwdHash: currentAdminHash,
+                headerConfig: {
+                    enabled: false,
+                    imageUrl: HEADER_PRESET_IMAGES[0],
+                    bgFullScreen: false,
+                    bgBlur: false
+                },
+                pages: [
+                    {
+                        id: "pag_" + Date.now(),
+                        name: "INICIO",
+                        description: "",
+                        pwdHash: null,
+                        apartados: []
+                    }
+                ]
+            };
+            unlockedPageIds.clear();
+            adminSelectedPageId = appData.pages[0].id;
+            activePageId = adminSelectedPageId;
+            applyColorTheme('default', false);
+            applyHeaderVisuals();
+            renderAdminEditor();
+            renderPublicView();
+        }
+
         function renderAdminEditor() {
-            document.getElementById('editSiteTitle').value = appData.siteTitle || '';
-            document.getElementById('editSiteFooter').value = appData.siteFooter || '';
+            document.getElementById('editSiteTitle').value = appData.siteTitle !== undefined ? appData.siteTitle : '';
+            document.getElementById('editSiteFooter').value = appData.siteFooter !== undefined ? appData.siteFooter : '';
+            document.getElementById('newAdminPwdInput').value = '';
+            updateAdminPwdBadge();
 
             const select = document.getElementById('adminPageSelect');
             select.innerHTML = '';
@@ -973,11 +4148,9 @@
 
             const page = appData.pages.find(p => p.id === adminSelectedPageId);
             const pageDetails = document.getElementById('pageDetailsEditor');
-            const apartadosList = document.getElementById('apartadosEditorList');
 
             if (!page) {
                 pageDetails.style.display = 'none';
-                apartadosList.innerHTML = '<p>Crea una página para empezar.</p>';
                 return;
             }
 
@@ -986,80 +4159,36 @@
             document.getElementById('editPageDesc').value = page.description || '';
             document.getElementById('editPagePassword').value = '';
             updatePagePwdBadge(page);
+        }
 
-            apartadosList.innerHTML = '';
-            page.apartados.forEach((ap, apIndex) => {
-                const itemDiv = document.createElement('div');
-                itemDiv.className = 'apartado-editor-item';
+        function updateAdminPwdBadge() {
+            const badge = document.getElementById('adminPwdStatusBadge');
+            if (!badge) return;
+            if (Array.isArray(appData.adminPwdHash) && appData.adminPwdHash.length > 0) {
+                badge.innerHTML = `<span class="pwd-badge protected">🔑 Contraseña maestra personalizada activa (cifrada en JSON)</span>`;
+            } else {
+                badge.innerHTML = `<span class="pwd-badge open">🛡️ Usando contraseña maestra por defecto</span>`;
+            }
+        }
 
-                itemDiv.innerHTML = `
-                    <div class="apartado-editor-header">
-                        <span>Apartado #${apIndex + 1}: ${escapeHtml(ap.title)}</span>
-                        <div style="display:flex; gap:6px;">
-                            <button class="btn-ui btn-secondary" onclick="moveApartado(${apIndex}, -1)" title="Subir">⬆️</button>
-                            <button class="btn-ui btn-secondary" onclick="moveApartado(${apIndex}, 1)" title="Bajar">⬇️</button>
-                            <button class="btn-ui btn-danger" onclick="deleteApartado(${apIndex})">Eliminar Apartado</button>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Título del Apartado</label>
-                            <input type="text" value="${escapeHtml(ap.title)}" oninput="updateApartadoField(${apIndex}, 'title', this.value)">
-                        </div>
-                        <div class="form-group">
-                            <label>Icono / Imagen</label>
-                            <select onchange="updateApartadoField(${apIndex}, 'iconType', this.value); renderAdminEditor();">
-                                <option value="mail" ${ap.iconType==='mail'?'selected':''}>Icono Correo (@)</option>
-                                <option value="building" ${ap.iconType==='building'?'selected':''}>Icono Edificio</option>
-                                <option value="user" ${ap.iconType==='user'?'selected':''}>Icono Usuario</option>
-                                <option value="database" ${ap.iconType==='database'?'selected':''}>Icono Servidor / Base de Datos</option>
-                                <option value="tools" ${ap.iconType==='tools'?'selected':''}>Icono Herramientas</option>
-                                <option value="document" ${ap.iconType==='document'?'selected':''}>Icono Documento</option>
-                                <option value="download" ${ap.iconType==='download'?'selected':''}>Icono Descarga</option>
-                                <option value="custom" ${ap.iconType==='custom'?'selected':''}>Imagen Personalizada (URL o Subir)</option>
-                            </select>
-                        </div>
-                    </div>
-                    ${ap.iconType === 'custom' ? `
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>URL de la imagen o subir archivo (se incrusta en el JSON)</label>
-                            <div style="display:flex; gap:8px;">
-                                <input type="text" placeholder="https://... o sube una imagen" value="${escapeHtml(ap.customImage || '')}" oninput="updateApartadoField(${apIndex}, 'customImage', this.value)">
-                                <label class="btn-ui btn-secondary" style="white-space:nowrap;">
-                                    📁 Subir Imagen
-                                    <input type="file" accept="image/*" style="display:none;" onchange="handleImageUpload(event, ${apIndex})">
-                                </label>
-                            </div>
-                        </div>
-                    </div>` : ''}
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Explicación / Notas (Multilínea - Opcional)</label>
-                            <textarea placeholder="Escribe aquí instrucciones, usuarios, notas o detalles..." oninput="updateApartadoField(${apIndex}, 'explanation', this.value)">${escapeHtml(ap.explanation || '')}</textarea>
-                        </div>
-                    </div>
-                    <div>
-                        <label style="font-size:12px; font-weight:700; color:#4a5568;">Botones / Enlaces a páginas o documentos:</label>
-                        <div id="links_container_${apIndex}"></div>
-                        <button class="btn-ui btn-primary" style="margin-top:8px; font-size:12px;" onclick="addLinkToApartado(${apIndex})">+ Añadir Botón de Enlace</button>
-                    </div>
-                `;
+        function saveNewAdminPassword() {
+            const raw = document.getElementById('newAdminPwdInput').value;
+            if (!raw || raw.trim().length < 4) {
+                alert("Escribe una contraseña de al menos 4 caracteres.");
+                return;
+            }
+            appData.adminPwdHash = _0xobfuscate(raw.trim());
+            document.getElementById('newAdminPwdInput').value = '';
+            updateAdminPwdBadge();
+            alert("✅ Contraseña de administrador actualizada. Recuerda descargar config.json para guardar este cambio.");
+        }
 
-                apartadosList.appendChild(itemDiv);
-
-                const linksContainer = itemDiv.querySelector(`#links_container_${apIndex}`);
-                (ap.links || []).forEach((lnk, lnkIndex) => {
-                    const row = document.createElement('div');
-                    row.className = 'link-row';
-                    row.innerHTML = `
-                        <input type="text" placeholder="Texto del botón (Ej: VER DOCUMENTO)" value="${escapeHtml(lnk.label || '')}" oninput="updateLinkField(${apIndex}, ${lnkIndex}, 'label', this.value)">
-                        <input type="text" placeholder="URL enlace o documento (https://...)" value="${escapeHtml(lnk.url || '')}" oninput="updateLinkField(${apIndex}, ${lnkIndex}, 'url', this.value)">
-                        <button class="btn-ui btn-danger" style="padding:5px 9px;" onclick="deleteLink(${apIndex}, ${lnkIndex})">✕</button>
-                    `;
-                    linksContainer.appendChild(row);
-                });
-            });
+        function resetAdminPasswordToDefault() {
+            if (!confirm("¿Restaurar la contraseña de administrador por defecto?")) return;
+            appData.adminPwdHash = null;
+            document.getElementById('newAdminPwdInput').value = '';
+            updateAdminPwdBadge();
+            alert("Contraseña restaurada a la clave por defecto. Recuerda descargar config.json.");
         }
 
         function updatePagePwdBadge(page) {
@@ -1132,7 +4261,7 @@
                 alert("Debe quedar al menos una página.");
                 return;
             }
-            if (!confirm("¿Seguro que quieres eliminar esta página y todos sus apartados?")) return;
+            if (!confirm("¿Seguro que quieres eliminar esta página y todos sus bloques?")) return;
             appData.pages = appData.pages.filter(p => p.id !== adminSelectedPageId);
             adminSelectedPageId = appData.pages[0].id;
             activePageId = adminSelectedPageId;
@@ -1148,96 +4277,79 @@
             renderPublicView();
         }
 
-        function addNewApartado() {
-            const page = appData.pages.find(p => p.id === adminSelectedPageId);
-            if (!page) return;
-            page.apartados.push({
-                id: "ap_" + Date.now(),
-                title: "NUEVO APARTADO",
-                iconType: "document",
-                customImage: "",
-                explanation: "",
-                links: [{ label: "ABRIR ENLACE", url: "https://" }]
-            });
-            renderAdminEditor();
-            renderPublicView();
+        // ================= EXPORTAR E IMPORTAR JSON (CON DESCARGA SEGURA Y RESPALDO) =================
+        function buildJsonDataUri(jsonStr) {
+            return "data:application/json;charset=utf-8," + encodeURIComponent(jsonStr);
         }
 
-        function deleteApartado(index) {
-            const page = appData.pages.find(p => p.id === adminSelectedPageId);
-            if (!page) return;
-            if (!confirm("¿Eliminar este apartado?")) return;
-            page.apartados.splice(index, 1);
-            renderAdminEditor();
-            renderPublicView();
-        }
-
-        function moveApartado(index, direction) {
-            const page = appData.pages.find(p => p.id === adminSelectedPageId);
-            if (!page) return;
-            const target = index + direction;
-            if (target < 0 || target >= page.apartados.length) return;
-            const temp = page.apartados[index];
-            page.apartados[index] = page.apartados[target];
-            page.apartados[target] = temp;
-            renderAdminEditor();
-            renderPublicView();
-        }
-
-        function updateApartadoField(apIndex, field, value) {
-            const page = appData.pages.find(p => p.id === adminSelectedPageId);
-            if (!page) return;
-            page.apartados[apIndex][field] = value;
-            renderPublicView();
-        }
-
-        function handleImageUpload(event, apIndex) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                updateApartadoField(apIndex, 'customImage', e.target.result);
-                renderAdminEditor();
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function addLinkToApartado(apIndex) {
-            const page = appData.pages.find(p => p.id === adminSelectedPageId);
-            if (!page) return;
-            if (!page.apartados[apIndex].links) page.apartados[apIndex].links = [];
-            page.apartados[apIndex].links.push({ label: "VER DOCUMENTO", url: "https://" });
-            renderAdminEditor();
-            renderPublicView();
-        }
-
-        function updateLinkField(apIndex, lnkIndex, field, value) {
-            const page = appData.pages.find(p => p.id === adminSelectedPageId);
-            if (!page) return;
-            page.apartados[apIndex].links[lnkIndex][field] = value;
-            renderPublicView();
-        }
-
-        function deleteLink(apIndex, lnkIndex) {
-            const page = appData.pages.find(p => p.id === adminSelectedPageId);
-            if (!page) return;
-            page.apartados[apIndex].links.splice(lnkIndex, 1);
-            renderAdminEditor();
-            renderPublicView();
-        }
-
-        // ================= EXPORTAR E IMPORTAR JSON =================
         function downloadJsonConfig() {
             const jsonStr = JSON.stringify(appData, null, 2);
-            const blob = new Blob([jsonStr], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = "config.json";
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+            const dataUri = buildJsonDataUri(jsonStr);
+
+            // Actualizar modal de respaldo y abrirlo siempre para garantizar acceso al JSON
+            const ta = document.getElementById('jsonBackupTextarea');
+            const directLink = document.getElementById('directDataUriDownloadLink');
+            if (ta) ta.value = jsonStr;
+            if (directLink) directLink.href = dataUri;
+            document.getElementById('jsonBackupModal').classList.add('open');
+
+            // Intentar descarga automática por Blob y fallback Data-URI
+            try {
+                const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+                const blobUrl = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.style.display = "none";
+                a.href = blobUrl;
+                a.download = "config.json";
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => {
+                    if (a.parentNode) document.body.removeChild(a);
+                    URL.revokeObjectURL(blobUrl);
+                }, 1500);
+            } catch (e) {
+                try {
+                    const a2 = document.createElement("a");
+                    a2.style.display = "none";
+                    a2.href = dataUri;
+                    a2.download = "config.json";
+                    document.body.appendChild(a2);
+                    a2.click();
+                    if (a2.parentNode) document.body.removeChild(a2);
+                } catch (e2) {}
+            }
+
+            const banner = document.getElementById('adminStatusBanner');
+            if (banner) {
+                banner.innerHTML = `✅ <strong>config.json</strong> generado (${new Date().toLocaleTimeString()}). Súbelo a la raíz junto con tus imágenes y PDFs.`;
+            }
+        }
+
+        function closeJsonBackupModal() {
+            document.getElementById('jsonBackupModal').classList.remove('open');
+        }
+
+        function copyJsonBackupText() {
+            const ta = document.getElementById('jsonBackupTextarea');
+            const btn = document.getElementById('btnCopyJsonFallback');
+            ta.focus();
+            ta.select();
+            ta.setSelectionRange(0, ta.value.length);
+
+            let copied = false;
+            try {
+                copied = document.execCommand('copy');
+            } catch (e) {}
+
+            if (!copied && navigator.clipboard) {
+                navigator.clipboard.writeText(ta.value).catch(() => {});
+            }
+
+            if (btn) {
+                const orig = btn.textContent;
+                btn.textContent = "✅ ¡Copiado!";
+                setTimeout(() => { btn.textContent = orig; }, 2000);
+            }
         }
 
         function importLocalJson(event) {
@@ -1250,11 +4362,13 @@
                     if (parsed && Array.isArray(parsed.pages)) {
                         appData = parsed;
                         unlockedPageIds.clear();
+                        applyColorTheme(appData.themeId || 'default', false);
+                        applyHeaderVisuals();
                         adminSelectedPageId = appData.pages[0]?.id || null;
                         activePageId = adminSelectedPageId;
                         renderAdminEditor();
                         renderPublicView();
-                        alert("Archivo JSON cargado en el editor.");
+                        alert("Archivo JSON cargado correctamente.");
                     } else {
                         alert("El archivo JSON no tiene el formato válido.");
                     }
@@ -1267,7 +4381,7 @@
 
         function escapeHtml(text) {
             if (!text) return '';
-            return text
+            return String(text)
                 .replace(/&/g, "&amp;")
                 .replace(/</g, "&lt;")
                 .replace(/>/g, "&gt;")
@@ -1275,8 +4389,29 @@
                 .replace(/'/g, "&#039;");
         }
 
-        // Iniciar aplicación cargando desde servidor sin caché
-        window.addEventListener('DOMContentLoaded', () => reloadFromServer(false));
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                if (window.location.search.includes('v=')) {
+                    const cleanUrl = new URL(window.location.href);
+                    cleanUrl.searchParams.delete('v');
+                    window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+                }
+            } catch (e) {}
+
+            reloadFromServer(false);
+        });
+
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted && !isEditorMode) {
+                window.location.reload();
+            }
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && !isEditorMode) {
+                reloadFromServer(false);
+            }
+        });
     </script>
 </body>
 </html>
