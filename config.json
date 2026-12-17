@@ -424,5 +424,11 @@
         }
       ]
     }
-  ]
+  ],
+  "headerConfig": {
+    "enabled": true,
+    "imageUrl": "informatica.jpg",
+    "bgFullScreen": true,
+    "bgBlur": true
+  }
 }
