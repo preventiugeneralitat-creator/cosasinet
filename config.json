@@ -98,6 +98,26 @@
               "url": "https://atenea-aapp.synology.me/"
             }
           ]
+        },
+        {
+          "id": "ap_1798625799579",
+          "blockType": "card",
+          "title": "INFORMACIÓN CENTROS",
+          "iconType": "document",
+          "customImage": "",
+          "explanation": "",
+          "links": [
+            {
+              "label": "VER INFORMACIÓN",
+              "url": "https://filedn.eu/lTfK08yBBUmfiimV2cvWFHb/Visita%20INET/keep.html"
+            }
+          ],
+          "galleryImages": [],
+          "socialItems": [],
+          "mediaUrl": "",
+          "contactEmail": "",
+          "webhookUrl": "",
+          "submitLabel": "Enviar"
         }
       ]
     },
